@@ -1,0 +1,2 @@
+- `1.svg` to `4.svg`: icons from [Skill Icons](https://github.com/tandpfun/skill-icons) by tandpfun, MIT License. The logos belong to their owners.
+- The other pictures are mine: the photo, and the posters from my [portfolio](https://github.com/RaksaOC/Portfolio).

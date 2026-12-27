@@ -1,7 +1,7 @@
 """Draws the pictures of this profile into assets/: the banner, the section headers, the About picture and the button.
 Run: python3 scripts/art.py   (plain Python, nothing to install; the stats are scripts/stats.py)"""
-import base64, math, os, random
-from pen import ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, INK, PALE, n, shine, text, turn, width, write
+import base64, math, os, random, re
+from pen import ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, PALE, PLAQUE, button, n, panel, shine, text, turn, width, word, write
 
 R = random.Random(12)
 P = lambda pts, close=True: "M" + "L".join(n(x) + " " + n(y) for x, y in pts) + ("Z" if close else "")
@@ -9,10 +9,28 @@ P = lambda pts, close=True: "M" + "L".join(n(x) + " " + n(y) for x, y in pts) + 
 # ---------------------------------------------------------------- the temple: every part is a list of (points, tone); tones go from far to near
 W, H, SHORE, TOP = 1200, 500, 392, -44
 FACE, DARK, SIDE, GOLD = "url(#stone)", "#0f0d0a", "#1a160f", "#f5d28a"
-body, lines, lit = [], [], []
+body, lines, lit, shade = [], [], [], []
 def block(pts, fill=FACE): body.append((P(pts), fill))
 def edge(pts, w=.8, o=.5): lines.append((P(pts, False), w, o))
 
+FINE, NICHE, FIGURE, CARVED = [], [], [], []                                                                        # hair lines, the dark of the niches, the figures in them
+def devata(x, y, h):
+    """A dancer in a pointed niche."""
+    w = h * .3; NICHE.append(f"M{n(x-w)} {n(y)}V{n(y-h*.6)}Q{n(x-w*.7)} {n(y-h*.9)} {n(x)} {n(y-h*1.05)}Q{n(x+w*.7)} {n(y-h*.9)} {n(x+w)} {n(y-h*.6)}V{n(y)}Z")
+    FIGURE.append(f"M{n(x)} {n(y-h*.92)}L{n(x+h*.09)} {n(y-h*.72)}L{n(x+h*.05)} {n(y-h*.6)}L{n(x+h*.13)} {n(y-h*.52)}L{n(x+h*.06)} {n(y-h*.36)}L{n(x+h*.13)} {n(y-h*.04)}H{n(x-h*.13)}L{n(x-h*.06)} {n(y-h*.36)}L{n(x-h*.13)} {n(y-h*.52)}L{n(x-h*.05)} {n(y-h*.6)}L{n(x-h*.09)} {n(y-h*.72)}Z")
+def wall(cx, y0, w0, y1, w1):
+    """The plain storey under a tower: courses of stone, pilasters and two dancers."""
+    for t in (.12, .22, .8, .9): w = w0 + (w1 - w0) * t; FINE.append(f"M{n(cx-w)} {n(y0+(y1-y0)*t)}H{n(cx+w)}")
+    for q in (-.92, -.8, .8, .92): FINE.append(f"M{n(cx+q*w0)} {n(y0)}L{n(cx+q*w1)} {n(y1)}")
+def naga(x0, x1, y, q):
+    """The rail of the causeway: a long snake on short posts that rears up its fan of heads at the end (q: which side it faces)."""
+    hx = x1 if q > 0 else x0; d = "".join(f"M{n(x-1.2)} {n(y)}V{n(y-6)}H{n(x+1.2)}V{n(y)}Z" for x in frange(x0, x1, 11)); CARVED.append(d + f"M{n(x0)} {n(y-8.5)}H{n(x1)}V{n(y-5.5)}H{n(x0)}Z"); FINE.append(f"M{n(x0)} {n(y-8.5)}H{n(x1)}")
+    d = f"M{n(hx-q*3)} {n(y-5)}Q{n(hx+q*7)} {n(y-6)} {n(hx+q*6)} {n(y-13)}L{n(hx+q*10)} {n(y-13)}Q{n(hx+q*13)} {n(y-3)} {n(hx+q*3)} {n(y)}H{n(hx-q*3)}Z"
+    for a in (-52, 52, -26, 26, 0): g = math.radians(a - 90 + q * 6); L = 17 - abs(a) * .08; tx, ty = hx + q * 7 + math.cos(g) * L, y - 11 + math.sin(g) * L; px, py = math.cos(g + 1.57) * 2.9, math.sin(g + 1.57) * 2.9; bx, by = hx + q * 7, y - 11; d += f"M{n(bx-px)} {n(by-py)}Q{n(tx-px*1.7-math.cos(g)*5)} {n(ty-py*1.7-math.sin(g)*5)} {n(tx)} {n(ty)}Q{n(tx+px*1.7-math.cos(g)*5)} {n(ty+py*1.7-math.sin(g)*5)} {n(bx+px)} {n(by+py)}Z"
+    CARVED.append(d)
+def lion(x, y, q, s=1):
+    """A guardian lion, sitting up."""
+    m = lambda *p: " ".join(n(x + v * q * s) if i % 2 == 0 else n(y + v * s) for i, v in enumerate(p)); d = f"M{m(-7,0)}L{m(-7,-3)}L{m(8,-3)}L{m(8,0)}ZM{m(-5,-3)}Q{m(-8,-10,-3,-13)}Q{m(-4,-20,2,-21)}Q{m(7,-21,7,-17)}L{m(9,-15)}L{m(6,-13)}Q{m(6,-9,7,-3)}L{m(3,-3)}L{m(2,-8)}L{m(0,-3)}Z"; CARVED.append(d)
 def tower(cx, base, w, h, fill=FACE):
     """A lotus-bud tower: nine rings that swell and close, each with a leaf-shaped stone at its corners, and a bud on top."""
     N = 9; prof = lambda t: (1 - t ** 2.05) ** .92 * (1 + .07 * math.sin(math.pi * min(1, t * 2.4)))
@@ -26,14 +44,29 @@ def tower(cx, base, w, h, fill=FACE):
         c = a * .24; block([(cx - c, y), (cx - c, y - h0 * .62), (cx, y - h0 * 1.22), (cx + c, y - h0 * .62), (cx + c, y)], SIDE)      # the false window in the middle
         edge([(cx - c, y - h0 * .62), (cx, y - h0 * 1.22), (cx + c, y - h0 * .62)], .7, .42); edge([(cx - a * 1.03, y - h0 * .16), (cx + a * 1.03, y - h0 * .16)], .7, .5 - .2 * t0)
         lit.append(P([(cx + a * 1.03, y - h0 * .16), (cx + b, y - h0 * .3), (cx + b * .97, y1)], False)); lit.append(P([(cx - a * 1.03, y - h0 * .16), (cx - b, y - h0 * .3), (cx - b * .97, y1)], False)); y = y1
+        FINE.append("".join(f"M{n(cx+q*a)} {n(y+h0*.96)}L{n(cx+q*b)} {n(y+h0*.08)}" for q in (-.86, -.7, -.36, .36, .7, .86)))      # the walls step back in ribs
+        FINE.append(f"M{n(cx-a*.98)} {n(y+h0*.72)}H{n(cx+a*.98)}M{n(cx-b)} {n(y+h0*.1)}H{n(cx+b)}")
+        for q in (-1, -.62, -.3, .3, .62, 1): x = cx + q * a * .97; FINE.append(f"M{n(x-s)} {n(y+h0*.8)}Q{n(x-s*.8)} {n(y+h0-k*.7)} {n(x+q*s*.3)} {n(y+h0-k*1.12)}Q{n(x+s*.8)} {n(y+h0-k*.7)} {n(x+s)} {n(y+h0*.8)}")      # and every leaf stone has its edge
+        if i < 5 and w > 50:                                                                          # a dancer in a niche on each side
+            for q in (-.53, .53): devata(cx + q * (a + b) / 2, y + h0 * .93, h0 * .72)
+        shade.append(P([(cx - a, y + h0), (cx - b * .97, y), (cx - b * .55, y), (cx - a * .55, y + h0)])); shade.append(P([(cx + a, y + h0), (cx + b * .97, y), (cx + b * .55, y), (cx + a * .55, y + h0)]))
+    for rr, yy, k, ph in ((w * .2, -h * .008, 3, h * .05), (w * .145, h * .022, 2, h * .05)):              # the lotus crown: two rows of petals
+        for q in sorted(range(-k, k + 1), key=lambda v: -abs(v)):
+            px, pw = cx + rr * q / k * .86, rr * .3; lean = q / k * pw * .5; d = f"M{n(px-pw*.6)} {n(y-yy)}Q{n(px-pw*.8+lean)} {n(y-yy-ph*.6)} {n(px+lean)} {n(y-yy-ph)}Q{n(px+pw*.8+lean)} {n(y-yy-ph*.6)} {n(px+pw*.6)} {n(y-yy)}Z"; body.append((d, fill)); FINE.append(d)
+    FINE.append(f"M{n(cx)} {n(y-h*.16)}V{n(y-h*.2)}M{n(cx-w*.03)} {n(y-h*.155)}Q{n(cx-w*.035)} {n(y-h*.18)} {n(cx)} {n(y-h*.17)}Q{n(cx+w*.035)} {n(y-h*.18)} {n(cx+w*.03)} {n(y-h*.155)}")
     r = w * .1; body.append((f"M{n(cx-r*1.5)} {n(y+1)}Q{n(cx-r*1.7)} {n(y-h*.035)} {n(cx-r*.5)} {n(y-h*.06)}Q{n(cx-r*.7)} {n(y-h*.09)} {n(cx)} {n(y-h*.16)}Q{n(cx+r*.7)} {n(y-h*.09)} {n(cx+r*.5)} {n(y-h*.06)}Q{n(cx+r*1.7)} {n(y-h*.035)} {n(cx+r*1.5)} {n(y+1)}Z", fill))
 
 def gable(cx, y, w, h, door=True):
     """A porch: a roof like a flame, its two ends turned up, and a doorway under it."""
-    a = w / 2; body.append((f"M{n(cx-a*1.16)} {n(y-h*.42)}Q{n(cx-a*1.1)} {n(y-h*.62)} {n(cx-a*.66)} {n(y-h*.66)}Q{n(cx-a*.42)} {n(y-h*.86)} {n(cx)} {n(y-h)}Q{n(cx+a*.42)} {n(y-h*.86)} {n(cx+a*.66)} {n(y-h*.66)}Q{n(cx+a*1.1)} {n(y-h*.62)} {n(cx+a*1.16)} {n(y-h*.42)}L{n(cx+a)} {n(y-h*.44)}V{n(y)}H{n(cx-a)}V{n(y-h*.44)}Z", FACE))
+    a = w / 2
+    b_, z, u = a * 1.12, h * .1, y - h * .02; body.append((f"M{n(cx-b_*1.1)} {n(u-h*.44)}Q{n(cx-b_*.98)} {n(u-h*.68-z*.6)} {n(cx-b_*.6)} {n(u-h*.72-z*.6)}Q{n(cx-b_*.36)} {n(u-h*.92-z)} {n(cx)} {n(u-h*1.08-z)}Q{n(cx+b_*.36)} {n(u-h*.92-z)} {n(cx+b_*.6)} {n(u-h*.72-z*.6)}Q{n(cx+b_*.98)} {n(u-h*.68-z*.6)} {n(cx+b_*1.1)} {n(u-h*.44)}Z", SIDE)); FINE.append(f"M{n(cx-b_*1.1)} {n(u-h*.44)}Q{n(cx-b_*.98)} {n(u-h*.68-z*.6)} {n(cx-b_*.6)} {n(u-h*.72-z*.6)}Q{n(cx-b_*.36)} {n(u-h*.92-z)} {n(cx)} {n(u-h*1.08-z)}Q{n(cx+b_*.36)} {n(u-h*.92-z)} {n(cx+b_*.6)} {n(u-h*.72-z*.6)}Q{n(cx+b_*.98)} {n(u-h*.68-z*.6)} {n(cx+b_*1.1)} {n(u-h*.44)}")
+    body.append((f"M{n(cx-a*1.16)} {n(y-h*.42)}Q{n(cx-a*1.1)} {n(y-h*.62)} {n(cx-a*.66)} {n(y-h*.66)}Q{n(cx-a*.42)} {n(y-h*.86)} {n(cx)} {n(y-h)}Q{n(cx+a*.42)} {n(y-h*.86)} {n(cx+a*.66)} {n(y-h*.66)}Q{n(cx+a*1.1)} {n(y-h*.62)} {n(cx+a*1.16)} {n(y-h*.42)}L{n(cx+a)} {n(y-h*.44)}V{n(y)}H{n(cx-a)}V{n(y-h*.44)}Z", FACE))
     lines.append((f"M{n(cx-a*1.16)} {n(y-h*.42)}Q{n(cx-a*1.1)} {n(y-h*.62)} {n(cx-a*.66)} {n(y-h*.66)}Q{n(cx-a*.42)} {n(y-h*.86)} {n(cx)} {n(y-h)}Q{n(cx+a*.42)} {n(y-h*.86)} {n(cx+a*.66)} {n(y-h*.66)}Q{n(cx+a*1.1)} {n(y-h*.62)} {n(cx+a*1.16)} {n(y-h*.42)}", 1, .75))
     lines.append((f"M{n(cx-a*.6)} {n(y-h*.5)}Q{n(cx-a*.3)} {n(y-h*.72)} {n(cx)} {n(y-h*.8)}Q{n(cx+a*.3)} {n(y-h*.72)} {n(cx+a*.6)} {n(y-h*.5)}Z", .6, .4))
+    FINE.append("".join(f"M{n(cx+q*a*1.16)} {n(y-h*.42)}q{n(q*a*.16)} {n(-h*.02)} {n(q*a*.13)} {n(-h*.13)}q{n(-q*a*.02)} {n(h*.06)} {n(-q*a*.12)} {n(h*.05)}" for q in (-1, 1)))                        # snake heads at both ends of the roof
+    FINE.append("".join(f"M{n(cx+q*a*.17-a*.07)} {n(y-h*.53)}Q{n(cx+q*a*.17)} {n(y-h*(.68-abs(q)*.035))} {n(cx+q*a*.17+a*.07)} {n(y-h*.53)}" for q in range(-2, 3)) + f"M{n(cx-a*.92)} {n(y-h*.46)}H{n(cx+a*.92)}M{n(cx-a*.92)} {n(y-h*.42)}H{n(cx+a*.92)}")
     if door:
+        FINE.append("".join(f"M{n(cx+q*a-a*.07)} {n(y-h*.38)}h{n(a*.14)}M{n(cx+q*a-a*.07)} {n(y-h*.04)}h{n(a*.14)}" for q in (-.82, -.52, .52, .82)))
         block([(cx - a * .34, y), (cx - a * .34, y - h * .36), (cx + a * .34, y - h * .36), (cx + a * .34, y)], "url(#door)")
         for q in (-.82, -.52, .52, .82): edge([(cx + q * a, y), (cx + q * a, y - h * .42)], 1, .4)
 
@@ -43,25 +76,28 @@ def gallery(x0, x1, y, roof, wall, step):
     comb = "".join(f"M{n(x)} {n(y-wall-roof)}l1.5 -3.4l1.5 3.4" for x in frange(x0 + roof, x1 - roof, 5)); body.append((comb, DARK)); edge([(x0 + roof * .9, y - wall - roof), (x1 - roof * .9, y - wall - roof)], .8, .6); edge([(x0 - 4, y - wall), (x1 + 4, y - wall)], 1.1, .7)
     lines.append(("".join(f"M{n(x)} {n(y-wall-roof+1)}V{n(y-wall-1)}" for x in frange(x0 + roof * .9, x1 - roof * .9, 4)), .5, .16)); body.append(("".join(f"M{n(x)} {n(y-wall)}h{n(step*.46)}v{n(wall)}h{n(-step*.46)}Z" for x in frange(x0, x1 - step * .4, step)), DARK))
 
+    FINE.append("".join(f"M{n(x-.6)} {n(y-wall+2.2)}h{n(step*.46+1.2)}M{n(x-.6)} {n(y-1.6)}h{n(step*.46+1.2)}" for x in frange(x0, x1 - step * .4, step)) + f"M{n(x0+2)} {n(y-wall-roof*.5)}H{n(x1-2)}"); FINE.append("".join(f"M{n(x)} {n(y-wall-1.4)}l1.600 -1.700l1.600 1.700l-1.600 1.700Z" for x in frange(x0 + 2, x1 - 4, 6)))
 def frange(a, b, s):
     while a < b: yield a; a += s
-def terrace(x0, x1, y, h, k=5): block([(x0 - k, y), (x0, y - h), (x1, y - h), (x1 + k, y)], SIDE); [edge([(x0 - k * i / 3, y - h + h * i / 3), (x1 + k * i / 3, y - h + h * i / 3)], .7, .5 - .12 * i) for i in range(3)]
+def terrace(x0, x1, y, h, k=5): block([(x0 - k, y), (x0, y - h), (x1, y - h), (x1 + k, y)], SIDE); [edge([(x0 - k * i / 3, y - h + h * i / 3), (x1 + k * i / 3, y - h + h * i / 3)], .7, .5 - .12 * i) for i in range(3)]; FINE.append("".join(f"M{n(x)} {n(y-h*.62)}v{n(h*.3)}" for x in frange(x0 + 6, x1 - 4, 9)))
 
 C = 600
 for q in (-1, 1): tower(C + q * 98, 286, 58, 92, "url(#far)")                                         # the two towers behind
 terrace(C - 176, C + 176, 330, 18, 10); gallery(C - 170, C + 170, 312, 11, 15, 7)                      # the top floor
-block([(C - 40, 292), (C - 34, 262), (C + 34, 262), (C + 40, 292)]); tower(C, 266, 84, 168)            # the middle tower
-for q in (-1, 1): block([(C + q * 176, 306), (C + q * 172, 276), (C + q * 128, 276), (C + q * 124, 306)]); tower(C + q * 150, 280, 66, 122); gable(C + q * 150, 312, 34, 34)
+block([(C - 40, 292), (C - 34, 262), (C + 34, 262), (C + 40, 292)]); wall(C, 266, 35, 292, 40); tower(C, 266, 84, 168)            # the middle tower
+for q in (-1, 1): block([(C + q * 176, 306), (C + q * 172, 276), (C + q * 128, 276), (C + q * 124, 306)]); wall(C + q * 150, 278, 22, 306, 26); tower(C + q * 150, 280, 66, 122); gable(C + q * 150, 312, 34, 34)
 gable(C, 312, 54, 50)
-terrace(C - 260, C + 260, 356, 14, 8); gallery(C - 254, C + 254, 342, 10, 13, 7); [gable(C + q * 246, 342, 30, 32) for q in (-1, 1)]    # the second floor
+terrace(C - 260, C + 260, 356, 14, 8); gallery(C - 254, C + 254, 342, 10, 13, 7); [(tower(C + q * 246, 322, 36, 50), gable(C + q * 246, 342, 30, 32)) for q in (-1, 1)]    # the second floor
 block([(C - 24, 356), (C - 15, 312), (C + 15, 312), (C + 24, 356)], SIDE); [edge([(C - 24 + i * .82, 356 - i * 4), (C + 24 - i * .82, 356 - i * 4)], .7, .45) for i in range(11)]   # the steep stairs
 terrace(C - 420, C + 420, SHORE, 9, 8); gallery(C - 412, C + 412, SHORE - 9, 12, 17, 8)                # the long outer hall
 for q in (-1, 1): gable(C + q * 400, SHORE - 9, 40, 42); gable(C + q * 74, SHORE - 9, 38, 40); gable(C + q * 236, SHORE - 9, 26, 34)
 gable(C, SHORE - 9, 72, 62); block([(C - 30, SHORE), (C - 22, SHORE - 9), (C + 22, SHORE - 9), (C + 30, SHORE)], DARK)
+for q in (-1, 1): naga(*sorted((C + q * 62, C + q * 392)), SHORE + 1, -q); lion(C + q * 38, SHORE, q, .95)       # the causeway: snakes and lions
 mirror = {}
 for d, f in body: mirror[f] = mirror.get(f, "") + d
 mirror = "".join(f'<path d="{d}" fill="{f}"/>' for f, d in mirror.items())
 temple = "".join(f'<path d="{d}" fill="{f}"/>' for d, f in body) + f'<path d="{"".join(lit)}" fill="none" stroke="{GOLD}" stroke-width="1.1" stroke-opacity=".8" stroke-linecap="round"/>' + "".join(f'<path d="{d}" fill="none" stroke="{GOLD}" stroke-width="{w}" stroke-opacity="{o:.2f}"/>' for d, w, o in lines)
+temple += f'<path d="{"".join(shade)}" fill="{GOLD}" fill-opacity=".07"/><path d="{"".join(NICHE)}" fill="{DARK}" stroke="{GOLD}" stroke-width=".5" stroke-opacity=".55"/><path d="{"".join(FIGURE)}" fill="{GOLD}" fill-opacity=".7"/><path d="{"".join(FINE)}" fill="none" stroke="{GOLD}" stroke-width=".55" stroke-opacity=".38" stroke-linecap="round"/><path d="{"".join(CARVED)}" fill="#6a5529" stroke="{GOLD}" stroke-width=".7" stroke-linejoin="round"/>'
 
 # ---------------------------------------------------------------- trees: a soft row of leaves, and the sugar palms
 def bushes(x0, x1, y, h, fill):
@@ -168,13 +204,12 @@ write("angkor-banner.svg", banner)
 
 # ---------------------------------------------------------------- section headers: a carved beam with a lotus medal, its number in Khmer
 # In a loop: the medal turns, a light runs over the letters, sparks travel out along the two lines, and the plaque breathes
-PLAQUE = '<linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3d22"/><stop offset=".5" stop-color="#2a2316"/><stop offset="1" stop-color="#16130d"/></linearGradient>'
 petals = lambda a, b, c, k=12: "".join(f'<path d="M0 {-a}C-{c} {n(-a-6)} -{n(c*.85)} {n(-b+7)} 0 {-b}C{n(c*.85)} {n(-b+7)} {c} {n(-a-6)} 0 {-a}Z" transform="rotate({n(q*360/k)})"/>' for q in range(k))
-for i, t in enumerate(["About", "Stack", "Work", "Stats", "Contact"], 1):
+for i, t in enumerate(["About", "Stack", "Featured Projects", "Stats", "Contact"], 1):
     w = width(t.upper(), 30, 5); L = 74 + w + 40; X = (760 - L) / 2; Y = 45; x0, x1 = X + 30, X + L; mx = X + 34; t0 = -i * 1.1
     end = lambda x, q: f"M{n(x)} {Y}q{8*q} -9 {22*q} 0q{-14*q} 9 {-22*q} 0ZM{n(x+30*q)} {Y}l{4*q} -3.4l{4*q} 3.4l{-4*q} 3.4Z"
     spark = lambda a, b, t: f'<circle cx="{n(a)}" cy="{Y}" r="2.6" fill="#fffdf2" opacity="0"><animate attributeName="cx" values="{n(a)};{n(b)}" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite" calcMode="spline" keySplines=".2 .6 .5 1"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.15;1" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite"/></circle>'
-    write(f"heads/{i}-{t.lower()}.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 90" width="760" height="90" role="img" aria-label="{i}. {t}">
+    write(f"heads/{i}-{t.split()[-1].lower()}.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 90" width="760" height="90" role="img" aria-label="{i}. {t}">
 <defs>{shine("g", X, x1, 6, t0)}{PLAQUE}<linearGradient id="l" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="{n(X-8)}" y2="0"><stop offset="0" stop-color="{DEEP}" stop-opacity="0"/><stop offset="1" stop-color="{GILT}"/></linearGradient><linearGradient id="r" gradientUnits="userSpaceOnUse" x1="740" y1="0" x2="{n(x1+8)}" y2="0"><stop offset="0" stop-color="{DEEP}" stop-opacity="0"/><stop offset="1" stop-color="{GILT}"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="{GILT}" stop-opacity=".55"/><stop offset="1" stop-color="{GILT}" stop-opacity="0"/></radialGradient></defs>
 <path d="M20 {Y}H{n(X-46)}" stroke="url(#l)" stroke-width="1.6"/><path d="M740 {Y}H{n(x1+48)}" stroke="url(#r)" stroke-width="1.6"/><path d="{end(X-8,-1)}{end(x1+10,1)}" fill="{GILT}"/>
 {"".join(spark(X-48, 30, t0-k)+spark(x1+50, 730, t0-k) for k in (0, 2.25))}
@@ -183,38 +218,38 @@ for i, t in enumerate(["About", "Stack", "Work", "Stats", "Contact"], 1):
 <g transform="translate({n(mx)} {Y})"><g fill="#6b5428" stroke="{GILT}" stroke-width="1.3">{turn("0;360", 40, t0, "rotate")}{petals(20, 40, 9)}</g><g fill="{GILT}" fill-opacity=".85">{turn("360;0", 60, t0, "rotate")}{"".join(f'<circle cx="0" cy="-26" r="1.5" transform="rotate({a+15})"/>' for a in range(0, 360, 30))}</g><circle r="22" fill="#16130d" stroke="url(#g)" stroke-width="2.4"/></g><path d="{text(chr(0x17e0+i), mx, Y+8.5, 25)}" fill="url(#g)"/>
 <path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" fill="url(#g)"/></svg>''')
 
-# ---------------------------------------------------------------- the button under the projects
-w = width("See all 20 projects", 21, .6); L = w + 118; m = L / 2
-write("button.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {n(L+20)} 74" width="{n(L+20)}" height="74" role="img" aria-label="See all 20 projects">
-<defs>{PLAQUE}<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3ab"/><stop offset="1" stop-color="#dcae55"/></linearGradient><linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="c"><path d="M34 10H{n(L-14)}Q{n(L-10)} 22 {n(L+4)} 24V46Q{n(L-10)} 48 {n(L-14)} 60H34Q30 48 16 46V24Q30 22 34 10Z"/></clipPath></defs>
-<path d="M34 14H{n(L-14)}Q{n(L-10)} 26 {n(L+4)} 28V50Q{n(L-10)} 52 {n(L-14)} 64H34Q30 52 16 50V28Q30 26 34 14Z" fill="#7d6029"/><path d="M34 10H{n(L-14)}Q{n(L-10)} 22 {n(L+4)} 24V46Q{n(L-10)} 48 {n(L-14)} 60H34Q30 48 16 46V24Q30 22 34 10Z" fill="url(#g)"/>
-<path d="M38 15H{n(L-18)}Q{n(L-14)} 25 {n(L-2)} 28V42Q{n(L-14)} 45 {n(L-18)} 55H38Q34 45 22 42V28Q34 25 38 15Z" fill="none" stroke="#5c4619" stroke-opacity=".45"/>
-<g clip-path="url(#c)"><path d="M-60 4h34l-18 62h-34z" fill="url(#s)">{turn(f"0 0;{n(L+140)} 0;{n(L+140)} 0", 5, 0, more=' keyTimes="0;.4;1"')}</path></g>
-<g transform="translate(48 35)" fill="#2b2110"><g>{turn("0;360", 30, 0, "rotate")}{"".join(f'<path d="M0 -3C-3.4 -6 -3 -9 0 -12.5C3 -9 3.4 -6 0 -3Z" transform="rotate({a})"/>' for a in range(0, 360, 45))}</g><circle r="2.4"/></g>
-<path d="{text("See all 20 projects", 72, 42.3, 21, .6, "start")}" fill="#241b0c"/>
-<path d="M{n(72+w+16)} 35h19m-7.500 -7l7.500 7l-7.500 7" fill="none" stroke="#241b0c" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round">{turn("0 0;5 0;0 0", 1.8, 0, more=EASE(2))}</path></svg>''')
+# ---------------------------------------------------------------- the buttons (the count of views is drawn by stats.py)
+button("button.svg", "See all 20 projects", "See all 20 projects"); button("portfolio.svg", "Portfolio: chanraksa.com", "chanraksa.com")
 
-# ---------------------------------------------------------------- About: the portrait in a temple doorway, and what the work covers from screen to server
-data = lambda f: "data:image/jpeg;base64," + base64.b64encode(open(os.path.join(HERE, f), "rb").read()).decode()
-AW, AH = 840, 372; arch = "M52 352V132Q52 118 66 112Q74 60 158 26Q242 60 250 112Q264 118 264 132V352Z"; flame = "M34 150Q28 118 52 108Q58 46 158 8Q258 46 264 108Q288 118 282 150"
-crockets = ""
-for t in (.12, .3, .48, .66, .84):                                                                    # small leaves up both sides of the arch
-    x, y = (1-t)**2*52 + 2*t*(1-t)*58 + t*t*158, (1-t)**2*108 + 2*t*(1-t)*46 + t*t*8; g = math.degrees(math.atan2((1-t)*(46-108) + t*(8-46), (1-t)*(58-52) + t*(158-58)))
-    crockets += "".join(f'<path d="M-6 0Q-5 -7 3 -11Q6 -4 6 0Z" transform="{m}translate({n(x)} {n(y)}) rotate({n(g)})"/>' for m in ("", "translate(316 0) scale(-1 1) "))
-ICONS = [("Apps", "web, mobile, 3D", '<rect x="-21" y="-15" width="30" height="24" rx="3"/><path d="M-21 -8H9M-12 15H0M-6 9V15"/><rect x="4" y="-6" width="16" height="25" rx="3.500" fill="#1d1912"/><path d="M10 14.500h4"/>'),
-         ("APIs", "fast and clear", '<path d="M-9 -16Q-16 -16 -16 -9V-5Q-16 0 -21 0Q-16 0 -16 5V9Q-16 16 -9 16M9 -16Q16 -16 16 -9V-5Q16 0 21 0Q16 0 16 5V9Q16 16 9 16"/><path d="M-6 0h.1M0 0h.1M6 0h.1" stroke-width="4"/>'),
-         ("Data", "SQL and beyond", '<ellipse cy="-11" rx="16" ry="6"/><path d="M-16 -11V11C-16 19 16 19 16 11V-11M-16 0C-16 8 16 8 16 0"/>'),
-         ("Servers", "up and running", '<rect x="-18" y="-17" width="36" height="14" rx="3"/><rect x="-18" y="3" width="36" height="14" rx="3"/><path d="M-11 -10h.1M-11 10h.1" stroke-width="4"/><path d="M0 -10H11M0 10H11"/>')]
-at = [362, 490, 618, 746]
-icons = "".join(f'''<g transform="translate({x} 222)"><circle r="36" fill="#1d1912" stroke="{GILT}" stroke-width="1.600"/><circle r="36" fill="none" stroke="{PALE}" stroke-width="2.500" opacity="0"><animate attributeName="r" values="36;36;47;47" keyTimes="0;{.13+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.8;0;0" keyTimes="0;{.12+k*.2:.2f};{.14+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/></circle><g fill="none" stroke="{GILT}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">{d}</g></g><path d="{text(a, x, 288, 21)}" fill="{PALE}"/><path d="{text(b, x, 308, 13.5)}" fill="#b9ab8b"/>''' for k, (x, (a, b, d)) in enumerate(zip(at, ICONS)))
-write("about.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {AW} {AH}" width="{AW}" height="{AH}" role="img" aria-label="Raksa, full-stack software engineer and computer science student. I turn ideas into products people actually use: apps, APIs, data and servers.">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1811"/><stop offset="1" stop-color="#0f1213"/></linearGradient><linearGradient id="in" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33291a"/><stop offset="1" stop-color="#7a6034"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="{PALE}"/><stop offset=".45" stop-color="{GILT}" stop-opacity=".75"/><stop offset="1" stop-color="{GILT}" stop-opacity="0"/></radialGradient>{shine("g", 320, 800, 8)}
-<clipPath id="arch"><path d="{arch}"/></clipPath><mask id="me" maskUnits="userSpaceOnUse" x="40" y="60" width="240" height="300"><image x="45" y="62" width="226" height="291.600" href="{data("portrait-mask.jpg")}"/></mask><linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset=".7" stop-color="#16130d" stop-opacity="0"/><stop offset="1" stop-color="#16130d" stop-opacity=".85"/></linearGradient></defs>
-<rect x="1" y="1" width="{AW-2}" height="{AH-2}" rx="20" fill="url(#bg)" stroke="{GILT}" stroke-opacity=".35" stroke-width="2"/>
-<g clip-path="url(#arch)"><rect x="40" y="10" width="240" height="350" fill="url(#in)"/><circle cx="158" cy="150" r="118" fill="url(#halo)"><animate attributeName="r" values="112;128;112" dur="7s" repeatCount="indefinite"/></circle><g transform="translate(158 150)" fill="{PALE}" opacity=".22">{turn("0;360", 70, 0, "rotate")}{"".join(f'<path d="M-3 -74L0 -150L3 -74Z" transform="rotate({a})"/>' for a in range(0, 360, 15))}</g>
-<image x="45" y="62" width="226" height="291.600" href="{data("portrait.jpg")}" mask="url(#me)"/><rect x="40" y="10" width="240" height="350" fill="url(#low)"/></g>
-<path d="{arch}" fill="none" stroke="{GILT}" stroke-width="2.500"/><path d="{flame}" fill="none" stroke="{GILT}" stroke-width="2" stroke-linecap="round"/><path d="M42 146V352M274 146V352" stroke="{DEEP}" stroke-width="5"/><path d="M28 352H288" stroke="{GILT}" stroke-width="5" stroke-linecap="round"/><g fill="{GILT}">{crockets}</g>
-<path d="{text("I turn ideas into products", 554, 74, 34)}{text("people actually use", 554, 114, 34)}" fill="url(#g)"/><path d="{text("Full-stack engineer  ·  Computer science student", 554, 150, 17.5, .3)}" fill="#cdbf9e"/>
-<path d="M398 222H454M526 222H582M654 222H710" stroke="{BRONZE}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><circle cy="222" r="4" fill="{PALE}"><animate attributeName="cx" values="398;454;526;582;654;710;710" keyTimes="0;.12;.32;.44;.52;.64;1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;.02;.11;.12;.3199;.33;.43;.44;.5199;.53;.63;.64;1" dur="6s" repeatCount="indefinite"/></circle>{icons}
-<path d="{text("Clean architecture  ·  Speed  ·  Small details that feel good", 554, 344, 15.5, .3)}" fill="{GILT}"/></svg>''')
-print({f: os.path.getsize(os.path.join(ASSETS, f)) for f in ("angkor-banner.svg", "heads/1-about.svg", "about.svg", "button.svg")})
+# ---------------------------------------------------------------- About: the photo in a camera's frame, the name, and what the work covers from screen to server
+part = lambda f: os.path.join(HERE, "parts", f); photo = lambda f: "data:image/jpeg;base64," + base64.b64encode(open(part(f), "rb").read()).decode()
+AW, AH = 840, 352; X, Y, Z = 44, 40, 272
+ICONS = [("Apps", '<rect x="-21" y="-15" width="30" height="24" rx="3"/><path d="M-21 -8H9M-12 15H0M-6 9V15"/><rect x="4" y="-6" width="16" height="25" rx="3.500" fill="#1d1912"/><path d="M10 14.500h4"/>'),
+         ("APIs", '<path d="M-9 -16Q-16 -16 -16 -9V-5Q-16 0 -21 0Q-16 0 -16 5V9Q-16 16 -9 16M9 -16Q16 -16 16 -9V-5Q16 0 21 0Q16 0 16 5V9Q16 16 9 16"/><path d="M-6 0h.1M0 0h.1M6 0h.1" stroke-width="4"/>'),
+         ("Data", '<ellipse cy="-11" rx="16" ry="6"/><path d="M-16 -11V11C-16 19 16 19 16 11V-11M-16 0C-16 8 16 8 16 0"/>'),
+         ("Servers", '<rect x="-18" y="-17" width="36" height="14" rx="3"/><rect x="-18" y="3" width="36" height="14" rx="3"/><path d="M-11 -10h.1M-11 10h.1" stroke-width="4"/><path d="M0 -10H11M0 10H11"/>')]
+at = [394, 510, 626, 742]; M = 568; IY = 244
+icons = "".join(f'''<g transform="translate({x} {IY})"><circle r="37" fill="#1d1912" stroke="{GILT}" stroke-width="1.600"/><circle r="37" fill="none" stroke="{PALE}" stroke-width="2.500" opacity="0"><animate attributeName="r" values="37;37;48;48" keyTimes="0;{.13+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.8;0;0" keyTimes="0;{.12+k*.2:.2f};{.14+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/></circle><g fill="none" stroke="{GILT}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">{d}</g></g><path d="{text(a, x, IY+67, 22)}" fill="{PALE}"/>''' for k, (x, (a, d)) in enumerate(zip(at, ICONS)))
+gaps = [(a + 41, b - 41) for a, b in zip(at, at[1:])]
+corner = "".join(f'<path d="M0 34V8Q0 0 8 0H34" transform="translate({x} {y}) scale({a} {b})"/>' for x, y, a, b in [(X-11, Y-11, 1, 1), (X+Z+11, Y-11, -1, 1), (X-11, Y+Z+11, 1, -1), (X+Z+11, Y+Z+11, -1, -1)])
+write("about.svg", panel(AW, AH, "Ory Chanraksa, full-stack software engineer: apps, APIs, data and servers", f'''{shine("g", 330, 800, 8)}<clipPath id="ph"><rect x="{X}" y="{Y}" width="{Z}" height="{Z}" rx="16"/></clipPath><linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#16130d" stop-opacity="0"/><stop offset="1" stop-color="#16130d" stop-opacity=".45"/></linearGradient>''', f'''
+<image x="{X}" y="{Y}" width="{Z}" height="{Z}" href="{photo("portrait.jpg")}" clip-path="url(#ph)"/><rect x="{X}" y="{Y}" width="{Z}" height="{Z}" rx="16" fill="url(#low)" stroke="{GILT}" stroke-width="2"/>
+<g fill="none" stroke="{GILT}" stroke-width="4" stroke-linecap="round">{corner}<animate attributeName="stroke" values="{GILT};{PALE};{GILT}" dur="4s" repeatCount="indefinite"/></g>
+<path d="{text("Ory Chanraksa", M, 84, 48, .5)}" fill="url(#g)"/><path d="{word("ORY KM", M, 134, 30)}" fill="{GILT}"/><path d="{text("Full-stack software engineer", M, 177, 19, .4)}" fill="#cdbf9e"/>
+<path d="{"".join(f"M{a} {IY}H{b}" for a, b in gaps)}" stroke="{BRONZE}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><circle cy="{IY}" r="4" fill="{PALE}"><animate attributeName="cx" values="{";".join(f"{a};{b}" for a, b in gaps)};{gaps[-1][1]}" keyTimes="0;.12;.32;.44;.52;.64;1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;.02;.11;.12;.3199;.33;.43;.44;.5199;.53;.63;.64;1" dur="6s" repeatCount="indefinite"/></circle>{icons}'''))
+
+# ---------------------------------------------------------------- Stack: the icons (parts/1-4.svg, from skillicons.dev, MIT) on four shelves
+SW, ROW = 840, 78; shelves = ""
+for i, name in enumerate(["Languages", "Frontend & Mobile", "Backend & Data", "DevOps & Tools"]):
+    icon = open(part(f"{i+1}.svg"), encoding="utf-8").read(); box = re.search(r'viewBox="0 0 ([\d.]+) 256"', icon)[1]; icon = icon[icon.index(">") + 1:icon.rindex("</svg>")]; y = 24 + i * ROW; w = float(box) * 44 / 256
+    icon = re.sub(r'id="([^"]+)"', rf'id="r{i}-\1"', icon); icon = re.sub(r'url\(#([^)]+)\)', rf'url(#r{i}-\1)', icon); icon = re.sub(r'href="#([^"]+)"', rf'href="#r{i}-\1"', icon)
+    shelves += (f'<path d="M40 {y}H800" stroke="{BRONZE}"/><path d="M420 {y-4}l4 4l-4 4l-4 -4Z" fill="{GILT}"/>' if i else "") + f'<path d="{text(name, 44, y+46, 21, .3, "start")}" fill="{GILT}"/><path d="M254 {y+18}V{y+60}" stroke="{BRONZE}"/><svg x="{n(280)}" y="{y+17}" width="{n(w)}" height="44" viewBox="0 0 {box} 256">{icon}</svg>'
+write("stack.svg", panel(SW, 48 + ROW * 4, "The tools I use, by kind", "", shelves).replace("<svg ", '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ', 1))
+
+# ---------------------------------------------------------------- Featured projects: a card each, with its poster from the portfolio
+PW, PH = 412, 366
+for i, (f, name, says, tech) in enumerate([("spacebar", "Spacebar", "Notes, slides and lessons in one place", "Next.js  ·  TypeScript  ·  Three.js"), ("ground-control", "Ground Control", "A desktop for your server, over SSH", "Electron  ·  Docker  ·  Three.js"), ("tactile", "Tactile", "Your MacBook's trackpad and notch as tools", "Swift  ·  SwiftUI  ·  AppKit"),
+        ("v-menu", "V-Menu", "Restaurant ordering from a QR code", "Next.js  ·  Express  ·  MongoDB"), ("grand-cineplex", "Grand Cineplex", "Cinema booking, cashier and manager apps", "React  ·  Express  ·  PostgreSQL"), ("3dPort", "3D Portfolio", "25 themes and an AI assistant", "Vue  ·  Three.js  ·  Vite")]):
+    write(f"projects/{f.lower()}.svg", panel(PW, PH, f"{name}: {says}", f'<clipPath id="ph"><path d="M24 9H388Q389 23 403 24V246H9V24Q23 23 24 9Z"/></clipPath>{shine("g", 60, 350, 7, -i)}', f'''<image x="9" y="6" width="394" height="246" preserveAspectRatio="xMidYMid slice" href="{photo(f + ".jpg")}" clip-path="url(#ph)"/><path d="M9 246H403" stroke="{GILT}" stroke-width="1.500"/><path d="M206 240l6 6l-6 6l-6 -6Z" fill="{GILT}"/>
+<path d="{text(name, 206, 284, 26, .4)}" fill="url(#g)"/><path d="{text(says.replace("'", "’"), 206, 312, 17.5)}" fill="{PALE}"/><path d="{text(tech, 206, 339, 15)}" fill="#b9ab8b"/>'''))
+print({os.path.relpath(os.path.join(d, f), ASSETS): os.path.getsize(os.path.join(d, f)) // 1024 for d, _, fs in os.walk(ASSETS) for f in fs})

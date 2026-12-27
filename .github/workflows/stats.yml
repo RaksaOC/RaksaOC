@@ -1,8 +1,8 @@
-# Redraws the stats pictures once a day and keeps them on the "output" branch (always one commit, so main stays quiet).
+# Redraws the stats pictures every six hours and keeps them on the "output" branch (always one commit, so main stays quiet).
 name: Stats
 on:
   schedule:
-    - cron: "20 17 * * *" # 00:20 in Phnom Penh
+    - cron: "20 5,11,17,23 * * *" # 00:20, 06:20, 12:20 and 18:20 in Phnom Penh
   workflow_dispatch:
   push:
     branches: [main]
@@ -21,6 +21,6 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: |
           cp "$RUNNER_TEMP"/out/* . && git checkout -q --orphan output && git rm -rq --cached . 
-          git add year.svg languages.svg rank.svg stats.json
+          git add year.svg languages.svg rank.svg views.svg stats.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Stats"
           git push -fq origin output

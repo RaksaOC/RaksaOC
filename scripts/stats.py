@@ -1,11 +1,11 @@
 """Draws the stats of this profile from GitHub's own numbers, in the look of the page (pen.py).
-Run: GITHUB_TOKEN=... python3 scripts/stats.py [folder]   (plain Python; .github/workflows/stats.yml does it every day)
-Writes year.svg, languages.svg and rank.svg. Sources: GitHub's GraphQL API, and committers.top for the rank."""
+Run: GITHUB_TOKEN=... python3 scripts/stats.py [folder]   (plain Python; .github/workflows/stats.yml does it every six hours)
+Writes year.svg, languages.svg, rank.svg and views.svg. Sources: GitHub's GraphQL API, committers.top for the rank, u8views.com for the views."""
 import datetime as D, json, os, re, sys, urllib.request
-from pen import ASSETS, BRONZE, DEEP, EASE, GOLD, PALE, n, shine, text, turn, width, write
+from pen import ASSETS, BRONZE, GOLD, PALE, button, n, panel, shine, text, turn, write
 
 LOGIN = "RaksaOC"; OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ASSETS, "stats"); SOFT = "#b9ab8b"
-KEEP = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/output/stats.json"                          # the last run: its rank is used when committers.top is down
+KEEP = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/output/stats.json"                          # the last run: its numbers are used when another site is down
 
 def get(url, body=None, head={}):
     with urllib.request.urlopen(urllib.request.Request(url, json.dumps(body).encode() if body else None, {"User-Agent": "profile-stats", **head}), timeout=30) as r: return r.read().decode()
@@ -38,17 +38,19 @@ share = {}; repos = [q for r in me["repositories"]["nodes"] if (q := {e["node"][
 for r in repos:                                                                                        # every repository counts the same, however big its files
     for name, size in r.items(): share[name] = share.get(name, 0) + size / sum(r.values()) / len(repos) * 100
 langs = sorted(share.items(), key=lambda q: -q[1])[:6]
-try: rank = int(re.search(r"#(\d{1,5}) \(public commits\)", get(f"https://user-badge.committers.top/cambodia/{LOGIN}.svg"))[1])
-except Exception:
-    try: rank = int(json.loads(get(KEEP))["rank"])
-    except Exception: rank = 0
+def outside(name, find, url):
+    """A number from another site; the last one we had when that site is down."""
+    try: return int(re.search(find, get(url))[1])
+    except Exception:
+        try: return int(json.loads(get(KEEP))[name])
+        except Exception: return 0
+rank = outside("rank", r"#(\d{1,5}) \(public commits\)", f"https://user-badge.committers.top/cambodia/{LOGIN}.svg")
+views = outside("views", r">(\d{1,9})</text>", "https://u8views.com/api/v1/github/profiles/123465277/views/total-count.svg")
 day = lambda d, y=False: f"{d:%b} {d.day}" + (f", {d.year}" if y else "")
 
 # ---------------------------------------------------------------- the pictures
 def card(name, w, h, label, defs, inside):
-    write(name, f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{label}">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b1811"/><stop offset="1" stop-color="#0f1213"/></linearGradient>{defs}</defs>
-<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="20" fill="url(#bg)" stroke="{GOLD}" stroke-opacity=".35" stroke-width="2"/>{inside}</svg>''', OUT)
+    write(name, panel(w, h, label, defs, inside), OUT)
 petals = lambda a, b, c, k: "".join(f'<path d="M0 {-a}C-{c} {n(-a-6)} -{n(c*.85)} {n(-b+7)} 0 {-b}C{n(c*.85)} {n(-b+7)} {c} {n(-a-6)} 0 {-a}Z" transform="rotate({n(q*360/k)})"/>' for q in range(k))
 def medal(x, y, r, dur=50): return f'<g transform="translate({x} {y})"><g fill="#4a3b1e" stroke="{GOLD}" stroke-width="1.300">{turn("0;360", dur, 0, "rotate")}{petals(r-3, r+19, 11, 16)}</g><circle r="{r}" fill="#16130d" stroke="{GOLD}" stroke-width="2.600"/></g>'
 
@@ -78,5 +80,6 @@ card("languages.svg", 536, 276, "Languages in my public repositories: " + ", ".j
 
 # the place in Cambodia
 card("rank.svg", 292, 276, f"Number {rank} in Cambodia by public commits, from committers.top" if rank else "Rank in Cambodia, on committers.top", shine("g", 90, 200, 6, -2), f'{medal(146, 104, 50, 60)}<path d="{text(f"#{rank}" if rank else "KH", 146, 119, 40)}" fill="url(#g)"/><path d="{text("in Cambodia", 146, 212, 21)}" fill="{GOLD}"/><path d="{text("public commits, committers.top", 146, 238, 14)}" fill="{SOFT}"/>')
-write("stats.json", json.dumps({"updated": str(now), "rank": rank, "streak": run, "longest": best[0], "total": total, "year": year["totalContributions"], "languages": {a: round(b, 1) for a, b in langs}}, indent=1), OUT)
+button("views.svg", f"{views} profile views" if views else "Profile views", f"{views:,} views" if views else "Profile views", None, True, OUT)
+write("stats.json", json.dumps({"updated": str(now), "rank": rank, "views": views, "streak": run, "longest": best[0], "total": total, "year": year["totalContributions"], "languages": {a: round(b, 1) for a, b in langs}}, indent=1), OUT)
 print(open(os.path.join(OUT, "stats.json")).read())
