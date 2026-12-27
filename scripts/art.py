@@ -1,7 +1,8 @@
 """Draws the pictures of this profile into assets/: the banner, the section headers, the About picture and the button.
 Run: python3 scripts/art.py   (plain Python, nothing to install; the stats are scripts/stats.py)"""
 import base64, math, os, random, re
-from pen import LETTERS, ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, PALE, PLAQUE, button, n, panel, shine, text, turn, width, word, write
+import pen
+from pen import LETTERS, ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, PALE, STONE, button, n, panel, crack, tablet, shine, text, turn, width, word, write
 
 R = random.Random(12)
 P = lambda pts, close=True: "M" + "L".join(n(x) + " " + n(y) for x, y in pts) + ("Z" if close else "")
@@ -13,7 +14,7 @@ body, lines, lit, shade = [], [], [], []
 def block(pts, fill=FACE): body.append((P(pts), fill))
 def edge(pts, w=.8, o=.5): lines.append((P(pts, False), w, o))
 
-FINE, NICHE, FIGURE, CARVED = [], [], [], []                                                                        # hair lines, the dark of the niches, the figures in them
+FINE, NICHE, FIGURE, CARVED, NAGAS = [], [], [], [], []                                                                        # hair lines, the dark of the niches, the figures in them
 def devata(x, y, h):
     """A dancer in a pointed niche."""
     w = h * .3; NICHE.append(f"M{n(x-w)} {n(y)}V{n(y-h*.6)}Q{n(x-w*.7)} {n(y-h*.9)} {n(x)} {n(y-h*1.05)}Q{n(x+w*.7)} {n(y-h*.9)} {n(x+w)} {n(y-h*.6)}V{n(y)}Z")
@@ -25,9 +26,7 @@ def wall(cx, y0, w0, y1, w1):
 def naga(x0, x1, y, q):
     """The rail of the causeway: a long snake on short posts that rears up its fan of heads at the end (q: which side it faces)."""
     hx = x1 if q > 0 else x0; d = "".join(f"M{n(x-1.2)} {n(y)}V{n(y-6)}H{n(x+1.2)}V{n(y)}Z" for x in frange(x0, x1, 11)); CARVED.append(d + f"M{n(x0)} {n(y-8.5)}H{n(x1)}V{n(y-5.5)}H{n(x0)}Z"); FINE.append(f"M{n(x0)} {n(y-8.5)}H{n(x1)}")
-    d = f"M{n(hx-q*3)} {n(y-5)}Q{n(hx+q*7)} {n(y-6)} {n(hx+q*6)} {n(y-13)}L{n(hx+q*10)} {n(y-13)}Q{n(hx+q*13)} {n(y-3)} {n(hx+q*3)} {n(y)}H{n(hx-q*3)}Z"
-    for a in (-52, 52, -26, 26, 0): g = math.radians(a - 90 + q * 6); L = 17 - abs(a) * .08; tx, ty = hx + q * 7 + math.cos(g) * L, y - 11 + math.sin(g) * L; px, py = math.cos(g + 1.57) * 2.9, math.sin(g + 1.57) * 2.9; bx, by = hx + q * 7, y - 11; d += f"M{n(bx-px)} {n(by-py)}Q{n(tx-px*1.7-math.cos(g)*5)} {n(ty-py*1.7-math.sin(g)*5)} {n(tx)} {n(ty)}Q{n(tx+px*1.7-math.cos(g)*5)} {n(ty+py*1.7-math.sin(g)*5)} {n(bx+px)} {n(by+py)}Z"
-    CARVED.append(d)
+    NAGAS.append(pen.naga(hx + q * 4, y + .5, 27, heads=7))
 def lion(x, y, q, s=1):
     """A guardian lion, sitting up."""
     m = lambda *p: " ".join(n(x + v * q * s) if i % 2 == 0 else n(y + v * s) for i, v in enumerate(p)); d = f"M{m(-7,0)}L{m(-7,-3)}L{m(8,-3)}L{m(8,0)}ZM{m(-5,-3)}Q{m(-8,-10,-3,-13)}Q{m(-4,-20,2,-21)}Q{m(7,-21,7,-17)}L{m(9,-15)}L{m(6,-13)}Q{m(6,-9,7,-3)}L{m(3,-3)}L{m(2,-8)}L{m(0,-3)}Z"; CARVED.append(d)
@@ -97,7 +96,7 @@ mirror = {}
 for d, f in body: mirror[f] = mirror.get(f, "") + d
 mirror = "".join(f'<path d="{d}" fill="{f}"/>' for f, d in mirror.items())
 temple = "".join(f'<path d="{d}" fill="{f}"/>' for d, f in body) + f'<path d="{"".join(lit)}" fill="none" stroke="{GOLD}" stroke-width="1.1" stroke-opacity=".8" stroke-linecap="round"/>' + "".join(f'<path d="{d}" fill="none" stroke="{GOLD}" stroke-width="{w}" stroke-opacity="{o:.2f}"/>' for d, w, o in lines)
-temple += f'<path d="{"".join(shade)}" fill="{GOLD}" fill-opacity=".07"/><path d="{"".join(NICHE)}" fill="{DARK}" stroke="{GOLD}" stroke-width=".5" stroke-opacity=".55"/><path d="{"".join(FIGURE)}" fill="{GOLD}" fill-opacity=".7"/><path d="{"".join(FINE)}" fill="none" stroke="{GOLD}" stroke-width=".55" stroke-opacity=".38" stroke-linecap="round"/><path d="{"".join(CARVED)}" fill="#6a5529" stroke="{GOLD}" stroke-width=".7" stroke-linejoin="round"/>'
+temple += f'<path d="{"".join(shade)}" fill="{GOLD}" fill-opacity=".07"/><path d="{"".join(NICHE)}" fill="{DARK}" stroke="{GOLD}" stroke-width=".5" stroke-opacity=".55"/><path d="{"".join(FIGURE)}" fill="{GOLD}" fill-opacity=".7"/><path d="{"".join(FINE)}" fill="none" stroke="{GOLD}" stroke-width=".55" stroke-opacity=".38" stroke-linecap="round"/><path d="{"".join(CARVED)}" fill="#6a5529" stroke="{GOLD}" stroke-width=".7" stroke-linejoin="round"/>' + "".join(NAGAS)
 
 # ---------------------------------------------------------------- trees: a soft row of leaves, and the sugar palms
 def bushes(x0, x1, y, h, fill):
@@ -189,9 +188,10 @@ wipe(0); type_(1, 5); wipe(1); type_(0, .1)
 title = "".join(f'<clipPath id="n{i}"><rect x="{n(C-full/2-14)}" y="{TOP}" height="98" width="{0 if i else n(full+28)}"><animate attributeName="width" {frames(lambda j, w_, f_, m: 0 if j != i or not w_ else w_ + (28 if w_ == f_ else 14), go, at_)}/></rect></clipPath><g clip-path="url(#n{i})"><path d="{d}" fill="#0a0f14" opacity=".75" filter="url(#sh)"/><path d="{d}" fill="url(#title)"/></g>' for i, (d, full, _, _) in enumerate(names))
 title += f'<rect x="{n(C+names[0][1]/2+6)}" y="-14" width="3" height="50" rx="1.5" fill="{GILT}" opacity="0"><animate attributeName="x" {frames(lambda j, w_, f_, m: C - f_ / 2 + w_ + 5, go, at_)}/><animate attributeName="opacity" {frames(lambda j, w_, f_, m: m, go, at_)}/></rect>'
 
-banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP}" width="{W}" height="{H-TOP}" role="img" aria-label="Hey, I'm Raksa. សួស្តី ខ្ញុំឈ្មោះ រក្សា. Full-stack software engineer. Angkor Wat at sunrise.">
+FB = 28; fdefs, fpic = pen.border(random.Random(5), -FB, TOP - FB, W + FB, H + FB, FB)
+banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-FB-1} {TOP-FB-1} {W+2*FB+2} {H-TOP+2*FB+11}" width="{W+2*FB+2}" height="{H-TOP+2*FB+11}" role="img" aria-label="Hey, I'm Raksa. សួស្តី ខ្ញុំឈ្មោះ រក្សា. Full-stack software engineer. Angkor Wat at sunrise.">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f14"/><stop offset=".3" stop-color="#171a1b"/><stop offset=".52" stop-color="#40321f"/><stop offset=".72" stop-color="#93703a"/><stop offset=".88" stop-color="#e0b564"/><stop offset="1" stop-color="#f8e2a6"/></linearGradient>
+{fdefs}{pen.NAGA}<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f14"/><stop offset=".3" stop-color="#171a1b"/><stop offset=".52" stop-color="#40321f"/><stop offset=".72" stop-color="#93703a"/><stop offset=".88" stop-color="#e0b564"/><stop offset="1" stop-color="#f8e2a6"/></linearGradient>
 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2ae62"/><stop offset=".3" stop-color="#856637"/><stop offset=".7" stop-color="#302a1f"/><stop offset="1" stop-color="#0d1114"/></linearGradient>
 <radialGradient id="halo"><stop offset="0" stop-color="#fff3cb" stop-opacity=".95"/><stop offset=".3" stop-color="#f0c674" stop-opacity=".5"/><stop offset="1" stop-color="#c39a4a" stop-opacity="0"/></radialGradient>
 <radialGradient id="sun"><stop offset="0" stop-color="#fffdf2"/><stop offset=".7" stop-color="#fdf0c4"/><stop offset="1" stop-color="#f3d182"/></radialGradient>
@@ -200,8 +200,9 @@ banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP
 <linearGradient id="hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f401f"/><stop offset="1" stop-color="#d0a654"/></linearGradient><linearGradient id="door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0c674"/><stop offset="1" stop-color="#fff1c9"/></linearGradient>
 <linearGradient id="title" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe9"/><stop offset="1" stop-color="#f0c674"/></linearGradient>
 <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1="{SHORE}" x2="0" y2="{H}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><mask id="m" maskUnits="userSpaceOnUse" x="0" y="{SHORE}" width="{W}" height="{H-SHORE}"><rect y="{SHORE}" width="{W}" height="{H-SHORE}" fill="url(#fade)"/></mask>
-<filter id="b" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>{bands}<clipPath id="card"><rect y="{TOP}" width="{W}" height="{H-TOP}" rx="22"/></clipPath><clipPath id="up"><rect y="{TOP}" width="{W}" height="{SHORE-TOP}"/></clipPath>
+<filter id="b" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="3"/></filter><filter id="sh" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>{bands}<clipPath id="card"><rect y="{TOP}" width="{W}" height="{H-TOP}"/></clipPath><clipPath id="up"><rect y="{TOP}" width="{W}" height="{SHORE-TOP}"/></clipPath>
 </defs>
+<path d="{pen.steps(-FB, TOP-FB+9, W+FB, H+FB+9, 4.5)}" fill="#1d170e"/><path d="M{-FB+10} {H+FB+8.4}H{W+FB-10}" stroke="#6d5a37" stroke-opacity=".6"/>
 <g clip-path="url(#card)">
 <rect y="{TOP}" width="{W}" height="{SHORE+2-TOP}" fill="url(#sky)"/><g fill="#fff3d6">{stars}</g>
 <g clip-path="url(#up)"><circle cx="{C}" cy="262" r="330" fill="url(#halo)"><animate attributeName="r" values="318;350;318" dur="8s" repeatCount="indefinite"/></circle><circle cx="{C}" cy="238" r="92" fill="url(#sun)"/></g>
@@ -214,8 +215,7 @@ banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP
 {flowers}{flies}
 {title}
 {typing}
-<rect x="1" y="{TOP+1}" width="{W-2}" height="{H-TOP-2}" rx="21" fill="none" stroke="{GOLD}" stroke-opacity=".35" stroke-width="2"/>
-</g></svg>'''
+</g>{pen.hollow(0, TOP, W, H, 14)}{fpic}</svg>'''
 write("angkor-banner.svg", banner)
 
 
@@ -224,36 +224,52 @@ write("angkor-banner.svg", banner)
 petals = lambda a, b, c, k=12: "".join(f'<path d="M0 {-a}C-{c} {n(-a-6)} -{n(c*.85)} {n(-b+7)} 0 {-b}C{n(c*.85)} {n(-b+7)} {c} {n(-a-6)} 0 {-a}Z" transform="rotate({n(q*360/k)})"/>' for q in range(k))
 for i, t in enumerate(["About", "Stack", "Featured Projects", "Stats", "Contact"], 1):
     w = width(t.upper(), 30, 5); L = 74 + w + 40; X = (760 - L) / 2; Y = 45; x0, x1 = X + 30, X + L; mx = X + 34; t0 = -i * 1.1
-    end = lambda x, q: f"M{n(x)} {Y}q{8*q} -9 {22*q} 0q{-14*q} 9 {-22*q} 0ZM{n(x+30*q)} {Y}l{4*q} -3.4l{4*q} 3.4l{-4*q} 3.4Z"
-    spark = lambda a, b, t: f'<circle cx="{n(a)}" cy="{Y}" r="2.6" fill="#fffdf2" opacity="0"><animate attributeName="cx" values="{n(a)};{n(b)}" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite" calcMode="spline" keySplines=".2 .6 .5 1"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.15;1" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite"/></circle>'
+    B = 57; Q = random.Random(t); PX = lambda k, y=0: pen.steps(x0 + k - 6, 17 + k + y, x1 - k, 73 - k + y, 5)
+    # the line on both sides is the naga of the causeway: its body raised on blocks, its fan of heads at the far end
+    def rail(a, b):
+        q = 1 if b > a else -1; lo, hi = sorted((a, b)); d = "".join(f"M{n(x-3)} {B+13}V{B+4}H{n(x+3)}V{B+13}Z" for x in range(int(lo) + 8, int(hi), 26))
+        scales = "".join(f"M{n(x)} {B-3.5}q2.500 3.500 0 7" for x in frange(lo + 4, hi - 2, 6)); return f'<path d="{d}" fill="#4b3d25" stroke="#0a0805" stroke-width=".8"/><path d="M{n(a)} {B-4}H{n(b)}V{B+4}H{n(a)}Z" fill="url(#ng)" stroke="{GILT}" stroke-width=".8"/><path d="{scales}" fill="none" stroke="#1c150a" stroke-opacity=".6"/><path d="M{n(lo)} {B+13.6}H{n(hi)}" stroke="{BRONZE}" stroke-width="1.200"/>{pen.naga(b, B+12, 46)}'
+    spark = lambda a, b, t: f'<circle cx="{n(a)}" cy="{B-3}" r="2.2" fill="#fffdf2" opacity="0"><animate attributeName="cx" values="{n(a)};{n(b)}" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite" calcMode="spline" keySplines=".2 .6 .5 1"/><animate attributeName="opacity" values="0;1;0" keyTimes="0;.15;1" dur="4.5s" begin="{t:.1f}s" repeatCount="indefinite"/></circle>'
+    F = min(150, X - 60)                                                                               # how far the snakes reach
     write(f"heads/{i}-{t.split()[-1].lower()}.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 90" width="760" height="90" role="img" aria-label="{i}. {t}">
-<defs>{shine("g", X, x1, 6, t0)}{PLAQUE}<linearGradient id="l" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="{n(X-8)}" y2="0"><stop offset="0" stop-color="{DEEP}" stop-opacity="0"/><stop offset="1" stop-color="{GILT}"/></linearGradient><linearGradient id="r" gradientUnits="userSpaceOnUse" x1="740" y1="0" x2="{n(x1+8)}" y2="0"><stop offset="0" stop-color="{DEEP}" stop-opacity="0"/><stop offset="1" stop-color="{GILT}"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="{GILT}" stop-opacity=".55"/><stop offset="1" stop-color="{GILT}" stop-opacity="0"/></radialGradient></defs>
-<path d="M20 {Y}H{n(X-46)}" stroke="url(#l)" stroke-width="1.6"/><path d="M740 {Y}H{n(x1+48)}" stroke="url(#r)" stroke-width="1.6"/><path d="{end(X-8,-1)}{end(x1+10,1)}" fill="{GILT}"/>
-{"".join(spark(X-48, 30, t0-k)+spark(x1+50, 730, t0-k) for k in (0, 2.25))}
-<path d="M{n(x0)} 18H{n(x1-12)}Q{n(x1-10)} 28 {n(x1)} 30V60Q{n(x1-10)} 62 {n(x1-12)} 72H{n(x0)}Z" fill="url(#p)" stroke="{GILT}" stroke-width="2"/><path d="M{n(x0)} 24H{n(x1-17)}Q{n(x1-14)} 32 {n(x1-6)} 34.5V55.5Q{n(x1-14)} 58 {n(x1-17)} 66H{n(x0)}" fill="none" stroke="{GILT}" stroke-opacity=".4"/>
-<circle cx="{n(mx)}" cy="{Y}" r="45" fill="url(#h)"><animate attributeName="opacity" values=".35;1;.35" dur="5s" begin="{t0}s" repeatCount="indefinite"/></circle>
-<g transform="translate({n(mx)} {Y})"><g fill="#6b5428" stroke="{GILT}" stroke-width="1.3">{turn("0;360", 40, t0, "rotate")}{petals(20, 40, 9)}</g><g fill="{GILT}" fill-opacity=".85">{turn("360;0", 60, t0, "rotate")}{"".join(f'<circle cx="0" cy="-26" r="1.5" transform="rotate({a+15})"/>' for a in range(0, 360, 30))}</g><circle r="22" fill="#16130d" stroke="url(#g)" stroke-width="2.4"/></g><path d="{text(chr(0x17e0+i), mx, Y+8.5, 25)}" fill="url(#g)"/>
-<path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" fill="url(#g)"/></svg>''')
+<defs>{shine("g", X, x1, 6, t0)}{STONE}{pen.NAGA}<clipPath id="pc"><path d="{PX(0)}"/></clipPath><radialGradient id="h"><stop offset="0" stop-color="{GILT}" stop-opacity=".5"/><stop offset="1" stop-color="{GILT}" stop-opacity="0"/></radialGradient></defs>
+{rail(X-2, X-F)}{rail(x1+4, x1+F+4)}{"".join(spark(X-10, X-F+16, t0-k)+spark(x1+12, x1+F-12, t0-k) for k in (0, 2.25))}
+<path d="{PX(0, 7)}" fill="#000" opacity=".5"/><path d="{PX(0, 5)}" fill="#1d170e"/><path d="{PX(0)}" fill="url(#p)"/><g clip-path="url(#pc)">{pen.wall(Q, x0-6, 17, x1, 73, 28, .16, 0)}{crack(Q, x1-w*.28, 18, 1.8, 30)}{crack(Q, x1-26, 72, -1.9, 22)}{crack(Q, x0+76, 72, -1.2, 14)}<path d="M{n(x1-w*.55)} 73l5 -5l7 1.500l5 3.500Z" fill="#110d07"/></g>
+<path d="{PX(.8)}" fill="none" stroke="{GILT}" stroke-width="1.600"/><path d="{PX(6)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.400"/><path d="{PX(6, 1.2)}" fill="none" stroke="{GILT}" stroke-opacity=".45" stroke-width=".8"/>
+<circle cx="{n(mx)}" cy="{Y}" r="45" fill="url(#h)"><animate attributeName="opacity" values=".35;1;.35" dur="5s" begin="{t0}s" repeatCount="indefinite"/></circle><circle cx="{n(mx+1.5)}" cy="{Y+3.5}" r="35" fill="#000" opacity=".45"/>
+<g transform="translate({n(mx)} {Y})"><g fill="#7a6236" stroke="{GILT}" stroke-width="1.2">{turn("0;360", 40, t0, "rotate")}<g transform="rotate(11.250)" fill="#4f3f23">{petals(18, 40, 8, 16)}</g>{petals(18, 36, 8, 16)}</g><g fill="{GILT}">{turn("360;0", 60, t0, "rotate")}{"".join(f'<circle cx="0" cy="-23.500" r="1.300" transform="rotate({a})"/>' for a in range(0, 360, 20))}</g><circle r="21" fill="#1a150d" stroke="url(#g)" stroke-width="2"/></g><path d="{text(chr(0x17e0+i), mx, Y+8.5, 25)}" fill="url(#g)"/>
+<path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" transform="translate(1 2)" fill="#000" opacity=".65"/><path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" fill="url(#g)"/></svg>''')
 
 # ---------------------------------------------------------------- the buttons (the count of views is drawn by stats.py)
-button("button.svg", "See all 20 projects", "See all 20 projects"); button("portfolio.svg", "Portfolio: chanraksa.com", "chanraksa.com")
+button("button.svg", "See all 20 projects", "See all 20 projects"); button("portfolio.svg", "Portfolio: chanraksa.com", "chanraksa.com", None)
 
 # ---------------------------------------------------------------- About: the photo in a camera's frame, the name, and what the work covers from screen to server
 part = lambda f: os.path.join(HERE, "parts", f); photo = lambda f: "data:image/jpeg;base64," + base64.b64encode(open(part(f), "rb").read()).decode()
-AW, AH = 840, 352; X, Y, Z = 44, 40, 272
+AW, AH = 840, 474; X, Y, Z = 46, 44, 196
 ICONS = [("Apps", '<rect x="-21" y="-15" width="30" height="24" rx="3"/><path d="M-21 -8H9M-12 15H0M-6 9V15"/><rect x="4" y="-6" width="16" height="25" rx="3.500" fill="#1d1912"/><path d="M10 14.500h4"/>'),
          ("APIs", '<path d="M-9 -16Q-16 -16 -16 -9V-5Q-16 0 -21 0Q-16 0 -16 5V9Q-16 16 -9 16M9 -16Q16 -16 16 -9V-5Q16 0 21 0Q16 0 16 5V9Q16 16 9 16"/><path d="M-6 0h.1M0 0h.1M6 0h.1" stroke-width="4"/>'),
          ("Data", '<ellipse cy="-11" rx="16" ry="6"/><path d="M-16 -11V11C-16 19 16 19 16 11V-11M-16 0C-16 8 16 8 16 0"/>'),
          ("Servers", '<rect x="-18" y="-17" width="36" height="14" rx="3"/><rect x="-18" y="3" width="36" height="14" rx="3"/><path d="M-11 -10h.1M-11 10h.1" stroke-width="4"/><path d="M0 -10H11M0 10H11"/>')]
-at = [394, 510, 626, 742]; M = 568; IY = 244
-icons = "".join(f'''<g transform="translate({x} {IY})"><circle r="37" fill="#1d1912" stroke="{GILT}" stroke-width="1.600"/><circle r="37" fill="none" stroke="{PALE}" stroke-width="2.500" opacity="0"><animate attributeName="r" values="37;37;48;48" keyTimes="0;{.13+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.8;0;0" keyTimes="0;{.12+k*.2:.2f};{.14+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/></circle><g fill="none" stroke="{GILT}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">{d}</g></g><path d="{text(a, x, IY+67, 22)}" fill="{PALE}"/>''' for k, (x, (a, d)) in enumerate(zip(at, ICONS)))
-gaps = [(a + 41, b - 41) for a, b in zip(at, at[1:])]
-corner = "".join(f'<path d="M0 34V8Q0 0 8 0H34" transform="translate({x} {y}) scale({a} {b})"/>' for x, y, a, b in [(X-11, Y-11, 1, 1), (X+Z+11, Y-11, -1, 1), (X-11, Y+Z+11, 1, -1), (X+Z+11, Y+Z+11, -1, -1)])
-write("about.svg", panel(AW, AH, "Ory Chanraksa, full-stack software engineer: apps, APIs, data and servers", f'''{shine("g", 330, 800, 8)}<clipPath id="ph"><rect x="{X}" y="{Y}" width="{Z}" height="{Z}" rx="16"/></clipPath><linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#16130d" stop-opacity="0"/><stop offset="1" stop-color="#16130d" stop-opacity=".45"/></linearGradient>''', f'''
-<image x="{X}" y="{Y}" width="{Z}" height="{Z}" href="{photo("portrait.jpg")}" clip-path="url(#ph)"/><rect x="{X}" y="{Y}" width="{Z}" height="{Z}" rx="16" fill="url(#low)" stroke="{GILT}" stroke-width="2"/>
-<g fill="none" stroke="{GILT}" stroke-width="4" stroke-linecap="round">{corner}<animate attributeName="stroke" values="{GILT};{PALE};{GILT}" dur="4s" repeatCount="indefinite"/></g>
-<path d="{text("Ory Chanraksa", M, 84, 48, .5)}" fill="url(#g)"/><path d="{word("ORY KM", M, 134, 30)}" fill="{GILT}"/><path d="{text("Full-stack software engineer", M, 177, 19, .4)}" fill="#cdbf9e"/>
-<path d="{"".join(f"M{a} {IY}H{b}" for a, b in gaps)}" stroke="{BRONZE}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><circle cy="{IY}" r="4" fill="{PALE}"><animate attributeName="cx" values="{";".join(f"{a};{b}" for a, b in gaps)};{gaps[-1][1]}" keyTimes="0;.12;.32;.44;.52;.64;1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;.02;.11;.12;.3199;.33;.43;.44;.5199;.53;.63;.64;1" dur="6s" repeatCount="indefinite"/></circle>{icons}'''))
+at = [388, 502, 616, 730]; M = 559; IY = 178
+icons = "".join(f'''<g transform="translate({x} {IY})"><circle cy="3" r="27" fill="#000" opacity=".5"/><circle r="26" fill="#2b2316" stroke="{GILT}" stroke-width="1.500"/><circle r="26" fill="none" stroke="{PALE}" stroke-width="2.200" opacity="0"><animate attributeName="r" values="26;26;35;35" keyTimes="0;{.13+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;.8;0;0" keyTimes="0;{.12+k*.2:.2f};{.14+k*.2:.2f};{.3+k*.2:.2f};1" dur="6s" repeatCount="indefinite"/></circle><g transform="scale(.7)" fill="none" stroke="{GILT}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">{d}</g></g><path d="{text(a, x, IY+48, 16)}" fill="{PALE}"/>''' for k, (x, (a, d)) in enumerate(zip(at, ICONS)))
+SAYS = ["Hey! I'm a software engineer. I love to solve problems and turn ideas into reality.", "Experienced in full-stack and mobile development using modern, production-ready technologies.",
+        "With many projects behind me, I value thoughtful design, performance and clean architecture.", "I see things through, from the first sketch to a live app on servers I run myself."]
+def wrap(t, size, most):
+    out = [""]
+    for q in t.replace("'", "’").split():
+        if width((out[-1] + " " + q).strip(), size) > most: out.append("")
+        out[-1] = (out[-1] + " " + q).strip()
+    return out
+notes, Q = "", random.Random(9)
+for k, t in enumerate(SAYS):
+    x, y = 40 + k % 2 * 386, 272 + k // 2 * 92; rows = wrap(t, 15.5, 304); notes += tablet(Q, x, y, 374, 78) + f'<g transform="translate({x+29} {y+39})" fill="{GILT}">{pen.flower(0, 0, 10)}</g>' + "".join(f'<path d="{text(q, x+54, y+39+5.500+(m-(len(rows)-1)/2)*20, 15.5, 0, "start")}" fill="{PALE}"/>' for m, q in enumerate(rows))
+gaps = [(a + 30, b - 30) for a, b in zip(at, at[1:])]
+corner = "".join(f'<path d="M0 26V0H26" transform="translate({x} {y}) scale({a} {b})"/>' for x, y, a, b in [(X-9, Y-9, 1, 1), (X+Z+9, Y-9, -1, 1), (X-9, Y+Z+9, 1, -1), (X+Z+9, Y+Z+9, -1, -1)])
+write("about.svg", panel(AW, AH, "Ory Chanraksa, full-stack software engineer: " + " ".join(SAYS), f'''{shine("g", 330, 800, 8)}<clipPath id="ph"><rect x="{X}" y="{Y}" width="{Z}" height="{Z}"/></clipPath><linearGradient id="low" x1="0" y1="0" x2="0" y2="1"><stop offset=".72" stop-color="#16130d" stop-opacity="0"/><stop offset="1" stop-color="#16130d" stop-opacity=".45"/></linearGradient>''', f'''
+<image x="{X}" y="{Y}" width="{Z}" height="{Z}" href="{photo("portrait.jpg")}" clip-path="url(#ph)"/><rect x="{X}" y="{Y}" width="{Z}" height="{Z}" fill="url(#low)" stroke="{GILT}" stroke-width="2"/>
+<g fill="none" stroke="{GILT}" stroke-width="3" stroke-linecap="square">{corner}<animate attributeName="stroke" values="{GILT};{PALE};{GILT}" dur="4s" repeatCount="indefinite"/></g>
+<path d="{text("Ory Chanraksa", M, 72, 38, .5)}" fill="url(#g)"/><path d="{word("ORY KM", M, 108, 22)}" fill="{GILT}"/><path d="{text("Full-stack software engineer", M, 134, 15.5, .3)}" fill="#cdbf9e"/>{notes}
+<path d="{"".join(f"M{a} {IY}H{b}" for a, b in gaps)}" stroke="{BRONZE}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/><circle cy="{IY}" r="3.200" fill="{PALE}"><animate attributeName="cx" values="{";".join(f"{a};{b}" for a, b in gaps)};{gaps[-1][1]}" keyTimes="0;.12;.32;.44;.52;.64;1" dur="6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;.02;.11;.12;.3199;.33;.43;.44;.5199;.53;.63;.64;1" dur="6s" repeatCount="indefinite"/></circle>{icons}'''))
 
 # ---------------------------------------------------------------- Stack: the icons (parts/1-4.svg, from skillicons.dev, MIT) on four shelves
 SW, ROW = 840, 78; shelves = ""
@@ -267,6 +283,6 @@ write("stack.svg", panel(SW, 48 + ROW * 4, "The tools I use, by kind", "", shelv
 PW, PH = 412, 366
 for i, (f, name, says, tech) in enumerate([("spacebar", "Spacebar", "Notes, slides and lessons in one place", "Next.js  ·  TypeScript  ·  Three.js"), ("ground-control", "Ground Control", "A desktop for your server, over SSH", "Electron  ·  Docker  ·  Three.js"), ("tactile", "Tactile", "Your MacBook's trackpad and notch as tools", "Swift  ·  SwiftUI  ·  AppKit"),
         ("v-menu", "V-Menu", "Restaurant ordering from a QR code", "Next.js  ·  Express  ·  MongoDB"), ("grand-cineplex", "Grand Cineplex", "Cinema booking, cashier and manager apps", "React  ·  Express  ·  PostgreSQL"), ("3dPort", "3D Portfolio", "25 themes and an AI assistant", "Vue  ·  Three.js  ·  Vite")]):
-    write(f"projects/{f.lower()}.svg", panel(PW, PH, f"{name}: {says}", f'<clipPath id="ph"><path d="M24 9H388Q389 23 403 24V246H9V24Q23 23 24 9Z"/></clipPath>{shine("g", 60, 350, 7, -i)}', f'''<image x="9" y="6" width="394" height="246" preserveAspectRatio="xMidYMid slice" href="{photo(f + ".jpg")}" clip-path="url(#ph)"/><path d="M9 246H403" stroke="{GILT}" stroke-width="1.500"/><path d="M206 240l6 6l-6 6l-6 -6Z" fill="{GILT}"/>
+    write(f"projects/{f.lower()}.svg", panel(PW, PH, f"{name}: {says}", f'<clipPath id="ph"><path d="M7 7H405V246H7Z"/></clipPath>{shine("g", 60, 350, 7, -i)}', f'''<image x="7" y="0" width="398" height="248.750" preserveAspectRatio="xMidYMid slice" href="{photo(f + ".jpg")}" clip-path="url(#ph)"/><path d="M7 246H405V252H7Z" fill="#000" opacity=".4"/><path d="M7 246H405" stroke="{GILT}" stroke-width="1.500"/><path d="M206 240l6 6l-6 6l-6 -6Z" fill="{GILT}"/>
 <path d="{text(name, 206, 284, 26, .4)}" fill="url(#g)"/><path d="{text(says.replace("'", "’"), 206, 312, 17.5)}" fill="{PALE}"/><path d="{text(tech, 206, 339, 15)}" fill="#b9ab8b"/>'''))
 print({os.path.relpath(os.path.join(d, f), ASSETS): os.path.getsize(os.path.join(d, f)) // 1024 for d, _, fs in os.walk(ASSETS) for f in fs})

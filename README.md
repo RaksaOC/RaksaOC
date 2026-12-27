@@ -12,7 +12,7 @@
 
 <p align="center"><img src="assets/heads/1-about.svg" width="100%" alt="About" /></p>
 
-<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa (អោយ ចន្ទ័រក្សា), full-stack software engineer: apps, APIs, data and servers" /></a></p>
+<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa (អោយ ចន្ទ័រក្សា), full-stack software engineer. I love to solve problems and turn ideas into reality. Experienced in full-stack and mobile development using modern, production-ready technologies. With many projects behind me, I value thoughtful design, performance and clean architecture. I see things through, from the first sketch to a live app on servers I run myself." /></a></p>
 
 <p align="center"><img src="assets/heads/2-stack.svg" width="100%" alt="Stack" /></p>
 
@@ -37,8 +37,8 @@
 
 <p align="center">
   <a href="https://github.com/RaksaOC?tab=overview"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/year.svg" width="100%" alt="My streak and contributions on GitHub" /></a>
-  <a href="https://github.com/RaksaOC?tab=repositories"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/languages.svg" width="64%" alt="Languages in my public repositories" /></a>
-  <a href="https://committers.top/cambodia"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/rank.svg" width="34.8%" alt="My place in Cambodia on committers.top" /></a>
+  <a href="https://github.com/RaksaOC?tab=repositories"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/languages.svg" width="62.9%" alt="Languages in my public repositories" /></a>
+  <a href="https://committers.top/cambodia"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/rank.svg" width="35.7%" alt="My place in Cambodia on committers.top" /></a>
 </p>
 
 <p align="center"><img src="assets/heads/5-contact.svg" width="100%" alt="Contact" /></p>

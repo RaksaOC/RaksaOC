@@ -52,7 +52,7 @@ day = lambda d, y=False: f"{d:%b} {d.day}" + (f", {d.year}" if y else "")
 def card(name, w, h, label, defs, inside):
     write(name, panel(w, h, label, defs, inside), OUT)
 petals = lambda a, b, c, k: "".join(f'<path d="M0 {-a}C-{c} {n(-a-6)} -{n(c*.85)} {n(-b+7)} 0 {-b}C{n(c*.85)} {n(-b+7)} {c} {n(-a-6)} 0 {-a}Z" transform="rotate({n(q*360/k)})"/>' for q in range(k))
-def medal(x, y, r, dur=50): return f'<g transform="translate({x} {y})"><g fill="#4a3b1e" stroke="{GOLD}" stroke-width="1.300">{turn("0;360", dur, 0, "rotate")}{petals(r-3, r+19, 11, 16)}</g><circle r="{r}" fill="#16130d" stroke="{GOLD}" stroke-width="2.600"/></g>'
+def medal(x, y, r, dur=50): return f'<circle cx="{x+2}" cy="{y+5}" r="{r+16}" fill="#000" opacity=".4"/><g transform="translate({x} {y})"><g stroke="{GOLD}" stroke-width="1.200">{turn("0;360", dur, 0, "rotate")}<g transform="rotate(11.250)" fill="#4f3f23">{petals(r-6, r+20, 11, 16)}</g><g fill="#7a6236">{petals(r-6, r+15, 11, 16)}</g></g><circle r="{r}" fill="#1a150d" stroke="{GOLD}" stroke-width="2.600"/><circle r="{r-5}" fill="none" stroke="{GOLD}" stroke-width="1.800" stroke-dasharray="0 5" stroke-linecap="round"/></g>'
 
 # the year: a tower for every week, as tall as its days with a contribution (0 to 7), standing at the water
 W, H, X0, X1, BASE, TALL = 840, 396, 42, 798, 334, 104
@@ -79,7 +79,7 @@ for i, (name, v) in enumerate(langs):
 card("languages.svg", 536, 276, "Languages in my public repositories: " + ", ".join(f"{a} {b:.0f}%" for a, b in langs), shine("g", 188, 438, 7), f'<path d="{text("Languages", 30, 42, 21, .4, "start")}" fill="{GOLD}"/><path d="{text(f"across {len(repos)} public repos", 506, 41, 14, 0, "end")}" fill="{SOFT}"/>{rows}')
 
 # the place in Cambodia
-card("rank.svg", 292, 276, f"Number {rank} in Cambodia by public commits, from committers.top" if rank else "Rank in Cambodia, on committers.top", shine("g", 90, 200, 6, -2), f'{medal(146, 104, 50, 60)}<path d="{text(f"#{rank}" if rank else "KH", 146, 119, 40)}" fill="url(#g)"/><path d="{text("in Cambodia", 146, 212, 21)}" fill="{GOLD}"/><path d="{text("public commits, committers.top", 146, 238, 14)}" fill="{SOFT}"/>')
+card("rank.svg", 292, 276, f"Number {rank} in Cambodia by GitHub contributions, from committers.top" if rank else "Rank in Cambodia, on committers.top", shine("g", 90, 200, 6, -2), f'{medal(146, 104, 50, 60)}<path d="{text(f"#{rank}" if rank else "KH", 146, 119, 40)}" fill="url(#g)"/><path d="{text("in Cambodia", 146, 212, 21)}" fill="{GOLD}"/><path d="{text("GitHub Contributions", 146, 238, 15.5)}" fill="{SOFT}"/>')
 button("views.svg", f"{views} profile views" if views else "Profile views", f"{views:,} views" if views else "Profile views", None, True, OUT)
 write("stats.json", json.dumps({"updated": str(now), "rank": rank, "views": views, "streak": run, "longest": best[0], "total": total, "year": year["totalContributions"], "languages": {a: round(b, 1) for a, b in langs}}, indent=1), OUT)
 print(open(os.path.join(OUT, "stats.json")).read())
