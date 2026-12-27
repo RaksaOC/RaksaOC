@@ -241,7 +241,7 @@ for i, t in enumerate(["About", "Stack", "Featured Projects", "Stats", "Contact"
 <path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" transform="translate(1 2)" fill="#000" opacity=".65"/><path d="{text(t.upper(), X+90, Y+10.5, 30, 5, "start")}" fill="url(#g)"/></svg>''')
 
 # ---------------------------------------------------------------- the buttons (the count of views is drawn by stats.py)
-button("button.svg", "See all 20 projects", "See all 20 projects"); button("portfolio.svg", "Portfolio: chanraksa.com", "chanraksa.com", None)
+button("button.svg", "See all projects", "See all projects"); button("portfolio.svg", "Portfolio: chanraksa.com", "chanraksa.com", None)
 
 # ---------------------------------------------------------------- About: the photo in a camera's frame, the name, and what the work covers from screen to server
 part = lambda f: os.path.join(HERE, "parts", f); photo = lambda f: f"data:image/{'webp' if f.endswith('webp') else 'jpeg'};base64," + base64.b64encode(open(part(f), "rb").read()).decode()

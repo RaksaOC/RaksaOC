@@ -31,7 +31,7 @@
   <a href="https://github.com/RaksaOC/Portfolio"><img src="assets/projects/3dport.svg" width="49%" alt="3D Portfolio: 25 themes and an AI assistant" /></a>
 </p>
 
-<p align="center"><a href="https://www.chanraksa.com/#projects"><img src="assets/button.svg" height="66" alt="See all 20 projects" /></a></p>
+<p align="center"><a href="https://www.chanraksa.com/#projects"><img src="assets/button.svg" height="66" alt="See all projects" /></a></p>
 
 <p align="center"><img src="assets/heads/4-stats.svg" width="100%" alt="Stats" /></p>
 
