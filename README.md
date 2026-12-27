@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.chanraksa.com"><img src="assets/angkor-banner.svg" width="100%" alt="Hey, I'm Raksa. សួស្តី ខ្ញុំឈ្មោះ រក្សា. Full-stack software engineer. Angkor Wat at sunrise" /></a>
+  <a href="https://www.chanraksa.com"><img src="assets/angkor-banner.svg" width="100%" alt="Hey, I'm Raksa. សួស្តី! ខ្ញុំឈ្មោះ រក្សា! Full-stack software engineer. Angkor Wat at sunrise" /></a>
 </p>
 
 <p align="center">
@@ -12,7 +12,7 @@
 
 <p align="center"><img src="assets/heads/1-about.svg" width="100%" alt="About" /></p>
 
-<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa (អោយ ចន្ទ័រក្សា), full-stack software engineer. I love to solve problems and turn ideas into reality. Experienced in full-stack and mobile development using modern, production-ready technologies. With many projects behind me, I value thoughtful design, performance and clean architecture. I see things through, from the first sketch to a live app on servers I run myself." /></a></p>
+<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa (អោយ ចន្ទ័រក្សា), full-stack software engineer. I love to solve problems and turn ideas into reality. Experienced in full-stack and mobile apps, using modern, production-ready tech. After many projects, I value thoughtful design, speed and clean architecture. I see things through, from the first sketch to a live app on servers I run myself." /></a></p>
 
 <p align="center"><img src="assets/heads/2-stack.svg" width="100%" alt="Stack" /></p>
 
@@ -44,11 +44,11 @@
 <p align="center"><img src="assets/heads/5-contact.svg" width="100%" alt="Contact" /></p>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/ory-chanraksa-1702b6263/"><img src="https://img.shields.io/badge/LinkedIn-0d1117?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0iI2YwYzY3NCIgZD0iTTIwLjQ1IDIwLjQ1aC0zLjU2di01LjU3YzAtMS4zMy0uMDItMy4wNC0xLjg1LTMuMDQtMS44NiAwLTIuMTQgMS40NS0yLjE0IDIuOTR2NS42N0g5LjM1VjloMy40MXYxLjU2aC4wNWMuNDgtLjkgMS42NC0xLjg1IDMuMzctMS44NSAzLjYgMCA0LjI3IDIuMzcgNC4yNyA1LjQ2djYuMjh6TTUuMzQgNy40M2EyLjA2IDIuMDYgMCAxIDEgMC00LjEzIDIuMDYgMi4wNiAwIDAgMSAwIDQuMTN6TTcuMTIgMjAuNDVIMy41NlY5aDMuNTZ2MTEuNDV6TTIyLjIyIDBIMS43N0MuNzkgMCAwIC43NyAwIDEuNzN2MjAuNTRDMCAyMy4yMy43OSAyNCAxLjc3IDI0aDIwLjQ1Yy45OCAwIDEuNzgtLjc3IDEuNzgtMS43M1YxLjczQzI0IC43NyAyMy4yIDAgMjIuMjIgMHoiLz48L3N2Zz4%3D" /></a>
-  <a href="mailto:ocraksa@gmail.com"><img src="https://img.shields.io/badge/Email-0d1117?style=for-the-badge&logo=gmail&logoColor=f0c674" /></a>
-  <a href="https://t.me/chanraksaOry"><img src="https://img.shields.io/badge/Telegram-0d1117?style=for-the-badge&logo=telegram&logoColor=f0c674" /></a>
-  <a href="https://www.youtube.com/@raksa7276"><img src="https://img.shields.io/badge/YouTube-0d1117?style=for-the-badge&logo=youtube&logoColor=f0c674" /></a>
-  <a href="https://www.facebook.com/ory.chanraksa/"><img src="https://img.shields.io/badge/Facebook-0d1117?style=for-the-badge&logo=facebook&logoColor=f0c674" /></a>
+  <a href="https://www.linkedin.com/in/ory-chanraksa-1702b6263/"><img src="assets/contact/linkedin.svg" width="19%" alt="LinkedIn" /></a>
+  <a href="mailto:ocraksa@gmail.com"><img src="assets/contact/email.svg" width="19%" alt="Email" /></a>
+  <a href="https://t.me/chanraksaOry"><img src="assets/contact/telegram.svg" width="19%" alt="Telegram" /></a>
+  <a href="https://www.youtube.com/@raksa7276"><img src="assets/contact/youtube.svg" width="19%" alt="YouTube" /></a>
+  <a href="https://www.facebook.com/ory.chanraksa/"><img src="assets/contact/facebook.svg" width="19%" alt="Facebook" /></a>
 </p>
 
 <p align="center">

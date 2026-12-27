@@ -1,2 +1,3 @@
 - `1.svg` to `4.svg`: icons from [Skill Icons](https://github.com/tandpfun/skill-icons) by tandpfun, MIT License. The logos belong to their owners.
 - The other pictures are mine: the photo, and the posters from my [portfolio](https://github.com/RaksaOC/Portfolio).
+- The LinkedIn, Telegram, YouTube and Facebook marks in `art.py` come from [Simple Icons](https://simpleicons.org), CC0. The logos belong to their owners.
