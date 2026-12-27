@@ -1,7 +1,7 @@
 """Draws the pictures of this profile into assets/: the banner, the section headers, the About picture and the button.
 Run: python3 scripts/art.py   (plain Python, nothing to install; the stats are scripts/stats.py)"""
 import base64, math, os, random, re
-from pen import ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, PALE, PLAQUE, button, n, panel, shine, text, turn, width, word, write
+from pen import LETTERS, ASSETS, BRONZE, DEEP, EASE, GOLD as GILT, HERE, PALE, PLAQUE, button, n, panel, shine, text, turn, width, word, write
 
 R = random.Random(12)
 P = lambda pts, close=True: "M" + "L".join(n(x) + " " + n(y) for x, y in pts) + ("Z" if close else "")
@@ -163,7 +163,8 @@ for i, t in enumerate(x.upper() for x in SAYS):
     clock += 2.4
     for w_ in at[-2::-1]: steps.append((clock, i, w_, full)); clock += .025
     clock += .35
-def frames(value):
+def frames(value, steps=None, clock=None):
+    steps, clock = steps or globals()["steps"], clock or globals()["clock"]
     out = []
     for q in steps:
         v = n(value(*q[1:]))
@@ -172,7 +173,23 @@ def frames(value):
 typing = "".join(f'<clipPath id="t{i}"><rect x="{n(C-width(t.upper(),SIZE,GAP)/2-4)}" y="44" height="32" width="{0 if i else 700}"><animate attributeName="width" {frames(lambda j, w_, full: (w_ + 4 if j == i and w_ else 0))}/></rect></clipPath><path clip-path="url(#t{i})" d="{text(t.upper(), C, 66, SIZE, GAP)}" fill="#f7e2ae"/>' for i, t in enumerate(SAYS))
 typing += f'<rect x="{n(C+width(SAYS[0].upper(),SIZE,GAP)/2+4)}" y="50" width="2" height="19" fill="#f0c674"><animate attributeName="x" {frames(lambda j, w_, full: C - full / 2 + w_ + 2)}/><animate attributeName="opacity" values="1;0" keyTimes="0;.5" calcMode="discrete" dur="1s" repeatCount="indefinite"/></rect>'
 
-banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP}" width="{W}" height="{H-TOP}" role="img" aria-label="Hey, I'm Raksa. Full-stack software engineer. Angkor Wat at sunrise.">
+# the name on top: English and Khmer in turn, typed letter by letter (Khmer: syllable by syllable), starting with the English one in place
+EN, KS = "Hey, I’m Raksa", 49; k = KS / 1000; adv, _, stops = LETTERS["HELLO KM"]
+names = [(text(EN, C, 32, 64, 1), width(EN, 64, 1), [0] + [width(EN[:q], 64, 1) for q in range(1, len(EN) + 1)], .085), (word("HELLO KM", C, 20, KS), adv * k, [0] + [q * k for q in stops], .15)]
+go, at_ = [(0, 0, names[0][1], names[0][1], 0)], 5.5                                                     # when, which, how wide it shows, its full width, is it moving
+def wipe(i):
+    global at_
+    for w_ in names[i][2][::-1]: go.append((at_, i, w_, names[i][1], 1)); at_ += .04
+    at_ += .3
+def type_(i, hold):
+    global at_
+    for w_ in names[i][2]: go.append((at_, i, w_, names[i][1], 1)); at_ += names[i][3]
+    at_ += .5; go.append((at_, i, names[i][1], names[i][1], 0)); at_ += hold
+wipe(0); type_(1, 5); wipe(1); type_(0, .1)
+title = "".join(f'<clipPath id="n{i}"><rect x="{n(C-full/2-14)}" y="{TOP}" height="98" width="{0 if i else n(full+28)}"><animate attributeName="width" {frames(lambda j, w_, f_, m: 0 if j != i or not w_ else w_ + (28 if w_ == f_ else 14), go, at_)}/></rect></clipPath><g clip-path="url(#n{i})"><path d="{d}" fill="#0a0f14" opacity=".75" filter="url(#sh)"/><path d="{d}" fill="url(#title)"/></g>' for i, (d, full, _, _) in enumerate(names))
+title += f'<rect x="{n(C+names[0][1]/2+6)}" y="-14" width="3" height="50" rx="1.5" fill="{GILT}" opacity="0"><animate attributeName="x" {frames(lambda j, w_, f_, m: C - f_ / 2 + w_ + 5, go, at_)}/><animate attributeName="opacity" {frames(lambda j, w_, f_, m: m, go, at_)}/></rect>'
+
+banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP}" width="{W}" height="{H-TOP}" role="img" aria-label="Hey, I'm Raksa. សួស្តី ខ្ញុំឈ្មោះ រក្សា. Full-stack software engineer. Angkor Wat at sunrise.">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f14"/><stop offset=".3" stop-color="#171a1b"/><stop offset=".52" stop-color="#40321f"/><stop offset=".72" stop-color="#93703a"/><stop offset=".88" stop-color="#e0b564"/><stop offset="1" stop-color="#f8e2a6"/></linearGradient>
 <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2ae62"/><stop offset=".3" stop-color="#856637"/><stop offset=".7" stop-color="#302a1f"/><stop offset="1" stop-color="#0d1114"/></linearGradient>
@@ -195,7 +212,7 @@ banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {TOP} {W} {H-TOP
 <g mask="url(#m)">{shown}</g>
 {ripples}{glints}<path d="M0 {SHORE}H{W}" stroke="#0b0d0a" stroke-width="3"/><path d="M0 {SHORE+2}H{W}" stroke="{GOLD}" stroke-opacity=".35"/>
 {flowers}{flies}
-<path d="{text("Hey, I’m Raksa", C, 32, 64, 1)}" fill="#0a0f14" opacity=".75" filter="url(#sh)"/><path d="{text("Hey, I’m Raksa", C, 32, 64, 1)}" fill="url(#title)"/>
+{title}
 {typing}
 <rect x="1" y="{TOP+1}" width="{W-2}" height="{H-TOP-2}" rx="21" fill="none" stroke="{GOLD}" stroke-opacity=".35" stroke-width="2"/>
 </g></svg>'''

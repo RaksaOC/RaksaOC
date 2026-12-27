@@ -16,7 +16,7 @@ def text(t, x, y, size, gap=0, at="mid"):
     return "".join(d)
 def word(key, x, y, size):
     """A word kept as one outline (Khmer letters join, so they can't be set one by one), centred on x."""
-    adv, ops = LETTERS[key]; k = size / 1000; x -= adv * k / 2; return "".join(o[0] + " ".join(n(x + v * k) if i % 2 == 0 else n(y - v * k) for i, v in enumerate(o[1:])) for o in ops)
+    adv, ops = LETTERS[key][:2]; k = size / 1000; x -= adv * k / 2; return "".join(o[0] + " ".join(n(x + v * k) if i % 2 == 0 else n(y - v * k) for i, v in enumerate(o[1:])) for o in ops)
 def write(name, svg, folder=ASSETS):
     os.makedirs(os.path.dirname(os.path.join(folder, name)), exist_ok=True); open(os.path.join(folder, name), "w", encoding="utf-8").write(svg)
 def turn(values, dur, begin=0, kind="translate", more=""):

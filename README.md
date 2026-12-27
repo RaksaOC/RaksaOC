@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://www.chanraksa.com"><img src="assets/angkor-banner.svg" width="100%" alt="Hey, I'm Raksa. Full-stack software engineer. Angkor Wat at sunrise" /></a>
+  <a href="https://www.chanraksa.com"><img src="assets/angkor-banner.svg" width="100%" alt="Hey, I'm Raksa. សួស្តី ខ្ញុំឈ្មោះ រក្សា. Full-stack software engineer. Angkor Wat at sunrise" /></a>
 </p>
 
 <p align="center">
