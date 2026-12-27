@@ -12,7 +12,7 @@
 
 <p align="center"><img src="assets/heads/1-about.svg" width="100%" alt="About" /></p>
 
-<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa (អោយ ចន្ទ័រក្សា), full-stack software engineer. I love to solve problems and turn ideas into reality. Experienced in full-stack and mobile apps, using modern, production-ready tech. After many projects, I value thoughtful design, speed and clean architecture. I see things through, from the first sketch to a live app on servers I run myself." /></a></p>
+<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="Ory Chanraksa, full-stack software engineer. I love to solve problems and turn ideas into reality. Experienced in full-stack and mobile apps, using modern, production-ready tech. After many projects, I value thoughtful design, speed and clean architecture. I see things through, from the first sketch to a live app on servers I run myself." /></a></p>
 
 <p align="center"><img src="assets/heads/2-stack.svg" width="100%" alt="Stack" /></p>
 
