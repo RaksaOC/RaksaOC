@@ -13,13 +13,7 @@
 
 <p align="center"><img src="assets/heads/1-about.svg" width="100%" alt="About" /></p>
 
-<p align="center">
-  I'm a full-stack software engineer and computer science student<br/>
-  who enjoys turning ideas into products people actually use.<br/>
-  I work across the whole stack, from web and mobile front ends<br/>
-  to the APIs, databases and servers behind them, and I care about<br/>
-  clean architecture, performance and the small details that make software feel good.
-</p>
+<p align="center"><a href="https://www.chanraksa.com/#about"><img src="assets/about.svg" width="100%" alt="I'm a full-stack software engineer and computer science student. I turn ideas into products people actually use: web, mobile and 3D apps, the APIs and data behind them, and the servers they run on. I care about clean architecture, performance and the small details that make software feel good." /></a></p>
 
 <p align="center"><img src="assets/heads/2-stack.svg" width="100%" alt="Stack" /></p>
 
@@ -45,21 +39,21 @@
     <td align="center"><a href="https://github.com/RaksaOC/V-Menu"><img src="https://raw.githubusercontent.com/RaksaOC/Portfolio/main/public/images/projects/v-menu/cover.jpg" alt="V-Menu" /></a><br/><b>V-Menu</b>: QR restaurant ordering built as three microservices<br/><sub>Next.js · Express · TypeScript · MongoDB</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://github.com/RaksaOC/Grand-Cineplex"><img src="https://raw.githubusercontent.com/RaksaOC/Portfolio/main/public/images/projects/grand-cineplex/cover.jpg" alt="Grand Cineplex" /></a><br/><b>Grand Cineplex</b>: cinema operations with customer, cashier and manager apps and ABA PayWay checkout<br/><sub>React · Express · PostgreSQL</sub></td>
+    <td align="center"><a href="https://github.com/RaksaOC/Grand-Cineplex"><img src="https://raw.githubusercontent.com/RaksaOC/Portfolio/main/public/images/projects/grand-cineplex/cover.jpg" alt="Grand Cineplex" /></a><br/><b>Grand Cineplex</b>: cinema booking for customers, cashiers and managers<br/><sub>React · Express · PostgreSQL</sub></td>
     <td align="center"><a href="https://github.com/RaksaOC/Portfolio"><img src="https://raw.githubusercontent.com/RaksaOC/Portfolio/main/public/images/projects/3dPort/cover.jpg" alt="3D Portfolio" /></a><br/><b>3D Portfolio</b>: 25 themes, liquid-glass UI and an AI assistant<br/><sub>Vue 3 · Three.js · Vite</sub></td>
   </tr>
 </table>
 </div>
 
-<p align="center"><a href="https://www.chanraksa.com/#projects">See all 20 projects →</a></p>
+<p align="center"><a href="https://www.chanraksa.com/#projects"><img src="assets/button.svg" height="66" alt="See all 20 projects" /></a></p>
 
 <p align="center"><img src="assets/heads/4-stats.svg" width="100%" alt="Stats" /></p>
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com/?user=RaksaOC&theme=dark&hide_border=true&background=0d1117&ring=f0c674&fire=f0c674&currStreakLabel=f0c674" height="165" alt="GitHub streak" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=RaksaOC&layout=compact&hide_border=true&bg_color=0d1117&title_color=f0c674&text_color=c9d1d9" height="165" alt="Top languages" />
+  <a href="https://github.com/RaksaOC?tab=overview"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/year.svg" width="100%" alt="My streak and contributions on GitHub" /></a>
+  <a href="https://github.com/RaksaOC?tab=repositories"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/languages.svg" width="64%" alt="Languages in my public repositories" /></a>
+  <a href="https://committers.top/cambodia"><img src="https://raw.githubusercontent.com/RaksaOC/RaksaOC/output/rank.svg" width="34.8%" alt="My place in Cambodia on committers.top" /></a>
 </p>
-<p align="center"><a href="https://committers.top/cambodia"><img src="https://user-badge.committers.top/cambodia/RaksaOC.svg" alt="committers.top badge" /></a></p>
 
 <p align="center"><img src="assets/heads/5-contact.svg" width="100%" alt="Contact" /></p>
 
