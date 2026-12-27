@@ -1,0 +1,26 @@
+# Redraws the stats pictures once a day and keeps them on the "output" branch (always one commit, so main stays quiet).
+name: Stats
+on:
+  schedule:
+    - cron: "20 17 * * *" # 00:20 in Phnom Penh
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/stats.yml"]
+permissions:
+  contents: write
+concurrency: stats
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 scripts/stats.py "$RUNNER_TEMP/out"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          cp "$RUNNER_TEMP"/out/* . && git checkout -q --orphan output && git rm -rq --cached . 
+          git add year.svg languages.svg rank.svg stats.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Stats"
+          git push -fq origin output
